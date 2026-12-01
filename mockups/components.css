@@ -211,6 +211,10 @@ select {
   padding-bottom: 40px;
 }
 
+.catalog > .catalog-filter-toggle {
+  display: none;
+}
+
 /* Filters */
 
 .filters {

@@ -7,6 +7,12 @@ body.mobile {
   background: var(--white);
 }
 
+.m-catalog-title,
+.m-grid-more,
+.m-profile-avatar {
+  display: none;
+}
+
 .m-header {
   height: 56px;
   padding: 0 16px;

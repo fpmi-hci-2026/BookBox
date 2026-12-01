@@ -12,6 +12,14 @@
     document.querySelectorAll('[data-nav]').forEach(function (el) {
       if (el.getAttribute('data-nav') === page) el.classList.add('is-active');
     });
+    const filterToggle = document.querySelector('[data-lab5-adaptive] .catalog-filter-toggle');
+    if (filterToggle) {
+      filterToggle.addEventListener('click', function () {
+        const open = filterToggle.getAttribute('aria-expanded') !== 'true';
+        filterToggle.setAttribute('aria-expanded', String(open));
+        document.getElementById(filterToggle.getAttribute('aria-controls')).classList.toggle('is-open', open);
+      });
+    }
     if (new URLSearchParams(location.search).get('grid') === '1') {
       var overlay = document.createElement('div');
       overlay.className = 'grid-overlay';

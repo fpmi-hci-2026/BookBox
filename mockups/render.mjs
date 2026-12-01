@@ -25,6 +25,12 @@ const PARTIALS = {
   "<!--FOOTER-->": "partials/footer.html",
   "<!--TABBAR-->": "partials/tabbar.html",
   "<!--INIT-->": "partials/init.html",
+  "<!--CATALOG-MORE-->": "partials/catalog-more.html",
+};
+
+const ADAPTIVE_CATALOGS = {
+  web: [[1440, 1080], [1024, 1080], [800, 1024], [640, 960], [480, 900], [375, 900]],
+  mobile: [[360, 800], [390, 844], [430, 932], [768, 1024], [1024, 1366]],
 };
 
 /** Цели рендера: src относительно mockups/, размеры и выходной путь. */
@@ -99,6 +105,18 @@ export const TARGETS = [
     { name: `lab5-catalog-mobile-${palette}`, palette, windowWidth: 500, cropWidth: 375, src: "mobile/catalog.html?theme=hifi", width: 375, height: 670, out: `../docs/images/lab5/catalog-mobile-${palette}.png` },
   ]),
 
+  ...Object.entries(ADAPTIVE_CATALOGS).flatMap(([platform, sizes]) =>
+    sizes.map(([width, height]) => ({
+      name: `lab5-adaptive-${platform}-${width}`,
+      src: `${platform}/catalog.html?theme=hifi`,
+      palette: "a",
+      adaptive: true,
+      width,
+      height,
+      out: `../docs/lab5/mockups/${platform}-${width}x${height}.png`,
+    }))
+  ),
+
   { name: "stage7-contact", src: "preview/stage7-contact-sheet.html", width: 1440, height: 3000, out: "preview/stage7-contact-sheet.png" },
 
   // эскизы
@@ -109,7 +127,7 @@ export const TARGETS = [
   { name: "sketch-checkout", src: "sketches/checkout.svg", width: 1000, height: 700, out: "../docs/images/lab2/sketch-checkout.png" },
 ];
 
-function buildPage(src, palette) {
+function buildPage({ src, palette, adaptive }) {
   const [file, query] = src.split("?");
   const abs = join(HERE, file);
   if (!existsSync(abs)) throw new Error(`Нет файла: ${abs}`);
@@ -126,9 +144,14 @@ function buildPage(src, palette) {
     html = html.replace("</head>", '  <link rel="stylesheet" href="../lab5-palettes.css">\n</head>');
     html = html.replace("<body ", `<body data-lab5-palette="${palette}" `);
   }
+  if (adaptive) {
+    html = html.replace("</head>", '  <link rel="stylesheet" href="../lab5-adaptive.css">\n</head>');
+    html = html.replace("<body ", "<body data-lab5-adaptive ");
+  }
 
   // пишем рядом с исходником, чтобы относительные пути к CSS и шрифтам работали
-  const out = join(dirname(abs), palette ? `.lab5-${palette}-${basename(abs)}` : "." + basename(abs));
+  const prefix = adaptive ? ".lab5-adaptive-" : palette ? `.lab5-${palette}-` : ".";
+  const out = join(dirname(abs), prefix + basename(abs));
   writeFileSync(out, html);
   return { path: out, query: query ? `?${query}` : "" };
 }
@@ -154,17 +177,29 @@ function measureHeight(url, width, height, profile) {
 }
 
 function shoot(target, profile) {
-  const { path, query } = buildPage(target.src, target.palette);
+  const { path, query } = buildPage(target);
   const out = join(HERE, target.out);
   mkdirSync(dirname(out), { recursive: true });
 
-  const url = pathToFileURL(path).href + query;
-
-  let width = target.width;
+  const { width } = target;
+  let url = pathToFileURL(path).href + query;
   let height = target.height;
+  let windowWidth = target.windowWidth || width;
+  let cropWidth = target.cropWidth;
+  if (target.adaptive && width < 500) {
+    // У окна Chrome есть минимальная ширина. Вложенная страница получает
+    // точную ширину макета, поэтому её медиазапросы работают и ниже 500 px.
+    const frame = join(profile, "viewport.html");
+    writeFileSync(frame, `<!doctype html><meta charset="utf-8">
+<body style="display:grid;justify-content:center;margin:0">
+<iframe title="BookBox" src="${url}" width="${width}" height="${height}" style="display:block;border:0"></iframe>`);
+    url = pathToFileURL(frame).href;
+    windowWidth = 500;
+    cropWidth = width;
+  }
   if (target.autoHeight) {
     const sep = query ? "&" : "?";
-    const measured = measureHeight(url + sep + "measure=1", target.windowWidth || target.width, target.height, profile);
+    const measured = measureHeight(url + sep + "measure=1", windowWidth, target.height, profile);
     if (measured) height = measured + 2;
   }
 
@@ -179,17 +214,17 @@ function shoot(target, profile) {
       "--run-all-compositor-stages-before-draw",
       "--virtual-time-budget=3000",
       "--force-device-scale-factor=2",
-      `--window-size=${target.windowWidth || width},${height}`,
+      `--window-size=${windowWidth},${height}`,
       `--screenshot=${out}`,
       url,
     ],
     { stdio: "ignore" }
   );
 
-  if (target.cropWidth) {
+  if (cropWidth) {
     const scale = 2;
-    const cropW = target.cropWidth * scale;
-    const pngW = (target.windowWidth || width) * scale;
+    const cropW = cropWidth * scale;
+    const pngW = windowWidth * scale;
     const offsetX = Math.round((pngW - cropW) / 2);
     execFileSync("sips", ["-c", String(height * scale), String(cropW), "--cropOffset", "0", String(offsetX), out], {
       stdio: "ignore",
