@@ -77,6 +77,22 @@ paths:
             type: string
             format: uuid
           example: 7c9e2d4a-1b3f-4e5a-8c6d-9f0a1b2c3d4e
+        - name: author
+          in: query
+          description: Имя автора для расширенного поиска
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          example: Михаил Булгаков
+        - name: publicationYear
+          in: query
+          description: Год издания
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2100
+          example: 2024
         - name: minPrice
           in: query
           description: Минимальная цена включительно
@@ -84,7 +100,7 @@ paths:
             type: number
             format: double
             minimum: 0
-          example: 500
+          example: 15
         - name: maxPrice
           in: query
           description: Максимальная цена включительно
@@ -92,7 +108,7 @@ paths:
             type: number
             format: double
             minimum: 0
-          example: 2000
+          example: 60
         - name: inStock
           in: query
           description: Только книги в наличии
@@ -223,7 +239,20 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
-          $ref: '#/components/responses/UnprocessableEntity'
+          description: Отзыв не прошёл валидацию
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://api.bookbox.example/problems/validation-failed
+                title: Ошибка валидации
+                status: 422
+                code: validation_failed
+                detail: Оценка должна быть целым числом от 1 до 5.
+                errors:
+                  - field: rating
+                    message: Допустимая оценка от 1 до 5
         '429':
           $ref: '#/components/responses/TooManyRequests'
         '500':
@@ -889,6 +918,27 @@ paths:
   /me/preorders/{preorderId}:
     parameters:
       - $ref: '#/components/parameters/PreorderId'
+    get:
+      tags: [Preorders]
+      operationId: getMyPreorder
+      summary: Получить свой предзаказ
+      description: Позволяет открыть предзаказ из уведомления. Чужой предзаказ возвращает 404.
+      responses:
+        '200':
+          description: Детали предзаказа
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preorder'
+              examples:
+                preorder:
+                  $ref: '#/components/examples/PreorderExample'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
     delete:
       tags: [Preorders]
       operationId: cancelPreorder
@@ -1252,8 +1302,8 @@ paths:
                 type: string
               example: |
                 date,orders,units,revenue
-                2026-11-01,12,18,23220.00
-                2026-11-02,15,21,27645.50
+                2026-11-01,12,18,774.00
+                2026-11-02,15,21,921.52
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1960,7 +2010,7 @@ components:
       properties:
         method:
           type: string
-          enum: [card, sbp]
+          enum: [card]
         returnUrl:
           type: string
           format: uri
@@ -2164,7 +2214,7 @@ components:
           enum: [published, rejected]
     CreateBookRequest:
       type: object
-      required: [title, publisherId, price, stock]
+      required: [title, publisherId, authorIds, price, stock]
       properties:
         title:
           type: string
@@ -2179,6 +2229,7 @@ components:
           format: uuid
         authorIds:
           type: array
+          minItems: 1
           items:
             type: string
             format: uuid
@@ -2225,6 +2276,7 @@ components:
           format: uuid
         authorIds:
           type: array
+          minItems: 1
           items:
             type: string
             format: uuid
@@ -2329,7 +2381,7 @@ components:
         isbn: 978-5-04-118123-4
         title: Мастер и Маргарита
         publicationYear: 2024
-        price: 1290.00
+        price: 43.00
         stock: 12
         preorderEnabled: false
         coverUrl: https://cdn.bookbox.example/covers/master-i-margarita.jpg
@@ -2357,7 +2409,7 @@ components:
             isbn: 978-5-04-118123-4
             title: Мастер и Маргарита
             publicationYear: 2024
-            price: 1290.00
+            price: 43.00
             stock: 12
             preorderEnabled: false
             coverUrl: https://cdn.bookbox.example/covers/master-i-margarita.jpg
@@ -2377,7 +2429,7 @@ components:
             isbn: 978-5-389-12345-6
             title: Дюна
             publicationYear: 2021
-            price: 1590.00
+            price: 53.00
             stock: 5
             preorderEnabled: false
             coverUrl: https://cdn.bookbox.example/covers/dune.jpg
@@ -2423,7 +2475,7 @@ components:
         id: c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f
         email: anna@example.com
         displayName: Анна Смирнова
-        phone: +7 999 123-45-67
+        phone: +375 29 123-45-67
         roles: [buyer]
         createdAt: 2026-10-01T10:00:00Z
         updatedAt: 2026-11-24T18:15:00Z
@@ -2436,7 +2488,7 @@ components:
           id: c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f
           email: anna@example.com
           displayName: Анна Смирнова
-          phone: +7 999 123-45-67
+          phone: +375 29 123-45-67
           roles: [buyer]
           createdAt: 2026-10-01T10:00:00Z
           updatedAt: 2026-11-24T18:15:00Z
@@ -2445,7 +2497,7 @@ components:
         email: anna@example.com
         password: CorrectHorse42
         displayName: Анна Смирнова
-        phone: +7 999 123-45-67
+        phone: +375 29 123-45-67
     LoginRequestExample:
       value:
         email: anna@example.com
@@ -2453,7 +2505,7 @@ components:
     UpdateMeRequestExample:
       value:
         displayName: Анна Смирнова
-        phone: +7 999 765-43-21
+        phone: +375 29 765-43-21
     CartExample:
       value:
         id: 1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e
@@ -2463,7 +2515,7 @@ components:
               isbn: 978-5-04-118123-4
               title: Мастер и Маргарита
               publicationYear: 2024
-              price: 1290.00
+              price: 43.00
               stock: 12
               preorderEnabled: false
               coverUrl: https://cdn.bookbox.example/covers/master-i-margarita.jpg
@@ -2480,10 +2532,10 @@ components:
                 average: 4.8
                 count: 126
             quantity: 2
-            unitPrice: 1290.00
-            lineTotal: 2580.00
+            unitPrice: 43.00
+            lineTotal: 86.00
         totalQuantity: 2
-        subtotal: 2580.00
+        subtotal: 86.00
         updatedAt: 2026-11-24T18:20:00Z
     UpsertCartItemRequestExample:
       value:
@@ -2495,7 +2547,7 @@ components:
             isbn: 978-5-04-118123-4
             title: Мастер и Маргарита
             publicationYear: 2024
-            price: 1290.00
+            price: 43.00
             stock: 12
             preorderEnabled: false
             coverUrl: https://cdn.bookbox.example/covers/master-i-margarita.jpg
@@ -2518,8 +2570,8 @@ components:
       value:
         delivery:
           method: courier
-          city: Москва
-          street: Тверская
+          city: Минск
+          street: Книжная
           house: '12'
           apartment: '34'
           recipientName: Анна Смирнова
@@ -2530,19 +2582,19 @@ components:
         status: pending_payment
         delivery:
           method: courier
-          city: Москва
-          street: Тверская
+          city: Минск
+          street: Книжная
           house: '12'
           apartment: '34'
           recipientName: Анна Смирнова
         giftWrap: true
-        total: 2580.00
+        total: 94.00
         items:
           - bookId: 3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01
             title: Мастер и Маргарита
             quantity: 2
-            unitPrice: 1290.00
-            lineTotal: 2580.00
+            unitPrice: 43.00
+            lineTotal: 86.00
         createdAt: 2026-11-24T18:25:00Z
         confirmedAt: null
         shippedAt: null
@@ -2552,19 +2604,19 @@ components:
         status: shipped
         delivery:
           method: courier
-          city: Москва
-          street: Тверская
+          city: Минск
+          street: Книжная
           house: '12'
           apartment: '34'
           recipientName: Анна Смирнова
         giftWrap: true
-        total: 2580.00
+        total: 94.00
         items:
           - bookId: 3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01
             title: Мастер и Маргарита
             quantity: 2
-            unitPrice: 1290.00
-            lineTotal: 2580.00
+            unitPrice: 43.00
+            lineTotal: 86.00
         createdAt: 2026-11-24T18:25:00Z
         confirmedAt: 2026-11-24T18:27:00Z
         shippedAt: 2026-11-25T09:10:00Z
@@ -2572,7 +2624,7 @@ components:
           id: e5f6a7b8-c9d0-4e1f-8a2b-3c4d5e6f7081
           orderId: d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70
           status: succeeded
-          amount: 2580.00
+          amount: 94.00
           providerReference: pay_9f8e7d6c5b4a
           createdAt: 2026-11-24T18:26:00Z
           completedAt: 2026-11-24T18:27:00Z
@@ -2583,19 +2635,19 @@ components:
             status: pending_payment
             delivery:
               method: courier
-              city: Москва
-              street: Тверская
+              city: Минск
+              street: Книжная
               house: '12'
               apartment: '34'
               recipientName: Анна Смирнова
             giftWrap: true
-            total: 2580.00
+            total: 94.00
             items:
               - bookId: 3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01
                 title: Мастер и Маргарита
                 quantity: 2
-                unitPrice: 1290.00
-                lineTotal: 2580.00
+                unitPrice: 43.00
+                lineTotal: 86.00
             createdAt: 2026-11-24T18:25:00Z
             confirmedAt: null
             shippedAt: null
@@ -2623,7 +2675,7 @@ components:
         id: e5f6a7b8-c9d0-4e1f-8a2b-3c4d5e6f7081
         orderId: d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70
         status: pending
-        amount: 2580.00
+        amount: 94.00
         providerReference: null
         createdAt: 2026-11-24T18:26:00Z
         completedAt: null
@@ -2632,7 +2684,7 @@ components:
         id: e5f6a7b8-c9d0-4e1f-8a2b-3c4d5e6f7081
         orderId: d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70
         status: succeeded
-        amount: 2580.00
+        amount: 94.00
         providerReference: pay_9f8e7d6c5b4a
         createdAt: 2026-11-24T18:26:00Z
         completedAt: 2026-11-24T18:27:00Z
@@ -2640,7 +2692,7 @@ components:
       value:
         status: succeeded
         providerReference: pay_9f8e7d6c5b4a
-        amount: 2580.00
+        amount: 94.00
     PreorderExample:
       value:
         id: f6a7b8c9-d0e1-4f2a-9b3c-4d5e6f708192
@@ -2649,7 +2701,7 @@ components:
           isbn: 978-5-389-12345-6
           title: Дюна
           publicationYear: 2021
-          price: 1590.00
+          price: 53.00
           stock: 0
           preorderEnabled: true
           coverUrl: https://cdn.bookbox.example/covers/dune.jpg
@@ -2677,7 +2729,7 @@ components:
               isbn: 978-5-389-12345-6
               title: Дюна
               publicationYear: 2021
-              price: 1590.00
+              price: 53.00
               stock: 0
               preorderEnabled: true
               coverUrl: https://cdn.bookbox.example/covers/dune.jpg
@@ -2791,14 +2843,14 @@ components:
         genreIds:
           - b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e
         publicationYear: 2025
-        price: 1450.00
+        price: 48.33
         stock: 8
         preorderEnabled: false
         description: Роман-эпопея Михаила Шолохова.
         coverUrl: https://cdn.bookbox.example/covers/tihiy-don.jpg
     UpdateBookRequestExample:
       value:
-        price: 1390.00
+        price: 46.33
         stock: 10
         preorderEnabled: true
     SalesReportExample:
@@ -2809,33 +2861,33 @@ components:
         totals:
           orders: 27
           units: 39
-          revenue: 50865.50
-          averageOrderValue: 1883.91
+          revenue: 1695.52
+          averageOrderValue: 62.80
         series:
           - bucket: 2026-11-01
             orders: 12
             units: 18
-            revenue: 23220.00
+            revenue: 774.00
           - bucket: 2026-11-02
             orders: 15
             units: 21
-            revenue: 27645.50
+            revenue: 921.52
         topBooks:
           - bookId: 3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01
             title: Мастер и Маргарита
             units: 24
-            revenue: 30960.00
+            revenue: 1032.00
           - bookId: 4a3c7d2f-9b5e-4d8f-8c2b-3e6f907182b3
             title: Дюна
             units: 15
-            revenue: 23850.00
+            revenue: 795.00
     BadRequestExample:
       value:
         type: https://api.bookbox.example/problems/bad-request
         title: Некорректный запрос
         status: 400
         code: bad_request
-        detail: Параметр from должен быть датой в формате YYYY-MM-DD.
+        detail: Проверьте формат дат и убедитесь, что начало периода не позже его окончания.
     UnauthorizedExample:
       value:
         type: https://api.bookbox.example/problems/unauthorized
@@ -2849,7 +2901,7 @@ components:
         title: Недостаточно прав
         status: 403
         code: forbidden
-        detail: Для этой операции нужна роль admin.
+        detail: Текущая роль не позволяет выполнить эту операцию.
     NotFoundExample:
       value:
         type: https://api.bookbox.example/problems/not-found

@@ -17,7 +17,7 @@
 | Базовый URL | `https://api.bookbox.example/v1`; локальный Mock-сервер — `http://localhost:4010` |
 | Формат данных | JSON (`application/json`), ошибки — `application/problem+json` (RFC 7807) |
 | Идентификаторы | UUID v4 |
-| Деньги | JSON-число с двумя знаками после запятой, валюта проекта — RUB |
+| Деньги | JSON-число с двумя знаками после запятой, валюта проекта — BYN |
 | Дата и время | RFC 3339 в UTC, например `2026-11-24T18:25:00Z` |
 | Пагинация | `page` (с 1) и `pageSize` (1–100, по умолчанию 20); ответ содержит `items`, `page`, `pageSize`, `total` |
 | Сортировка и фильтры | query-параметры, перечисленные в каждом методе спецификации |
@@ -91,6 +91,7 @@
 |---|---|---|---|---|---|
 | GET | `/me/preorders` | UC-08 | Bearer, `buyer` | 200 | Список предзаказов с фильтром по статусу |
 | POST | `/me/preorders` | UC-08 | Bearer, `buyer` | 201 | Оформить предзаказ на книгу с `preorderEnabled` |
+| GET | `/me/preorders/{preorderId}` | UC-08, UC-09 | Bearer, `buyer` | 200 | Открыть детали своей заявки из списка или уведомления |
 | DELETE | `/me/preorders/{preorderId}` | UC-08 | Bearer, `buyer` | 204 | Отменить предзаказ |
 | GET | `/me/notifications` | UC-09 | Bearer | 200 | Уведомления текущего аккаунта, фильтр `unreadOnly` |
 | PATCH | `/me/notifications/{notificationId}` | UC-09 | Bearer | 200 | Отметить уведомление прочитанным |
@@ -126,12 +127,12 @@
 | PUT `/me/cart/items/{bookId}` | `quantity` (1–99) | 200 + корзина | 401; 403; 404 книга не найдена; 422 неверное количество |
 | PUT `/me/favorites/{bookId}` | без тела | 204 | 401; 403; 404 книга не найдена |
 | POST `/me/orders` | `delivery` (`method`, `city`, `street`, `house`, `recipientName`; `apartment` опционально), `giftWrap` | 201 + заказ | 409 нет остатка или пустая корзина; 422 невалидный адрес |
-| POST `/me/orders/{orderId}/payment-attempts` | `method` (`card`/`sbp`), `returnUrl`; заголовок `Idempotency-Key` (UUID) | 201 новая попытка; 200 повтор с тем же ключом | 401; 403; 404; 409 заказ уже оплачен/отменён; 422 неверный ключ или метод |
+| POST `/me/orders/{orderId}/payment-attempts` | `method` (`card`), `returnUrl`; заголовок `Idempotency-Key` (UUID) | 201 новая попытка; 200 повтор с тем же ключом | 401; 403; 404; 409 заказ уже оплачен/отменён; 422 неверный ключ или метод |
 | POST `/payments/{paymentAttemptId}/result` | `status` (`succeeded`/`declined`), `providerReference`, `amount`; заголовок `X-Provider-Signature` | 200 + попытка | 400; 401 подпись; 404; 409 попытка уже завершена другим результатом; 422 |
 | POST `/me/preorders` | `bookId` | 201 + предзаказ | 404 книга не найдена; 409 предзаказ уже есть или недоступен; 422 |
 | PATCH `/me/notifications/{notificationId}` | `isRead` | 200 + уведомление | 401; 404; 422 |
 | POST `/books/{bookId}/reviews` | `rating` (1–5), `body` (1–2000) | 201 + отзыв `pending` | 401; 403; 404; 409 отзыв уже есть; 422 оценка вне диапазона |
-| POST `/admin/books` | `title`, `publisherId`, `price`, `stock`; `isbn`, `authorIds`, `genreIds`, `publicationYear`, `preorderEnabled`, `description`, `coverUrl` опционально | 201 + книга | 401; 403; 409 ISBN занят; 422 невалидные данные |
+| POST `/admin/books` | `title`, `publisherId`, `authorIds` (минимум один автор), `price`, `stock`; `isbn`, `genreIds`, `publicationYear`, `preorderEnabled`, `description`, `coverUrl` опционально | 201 + книга | 401; 403; 409 ISBN занят; 422 невалидные данные |
 | PATCH `/admin/books/{bookId}` | любое подмножество полей книги | 200 + книга | 401; 403; 404; 409 ISBN занят; 422 |
 | POST `/admin/orders/{orderId}/ship` | без тела | 200 + заказ `shipped`; повтор также 200 | 401; 403; 404; 409 заказ не оплачен или отменён |
 | PATCH `/admin/reviews/{reviewId}` | `moderationStatus` (`published`/`rejected`) | 200 + отзыв | 401; 403; 404; 409 уже модерирован; 422 |
@@ -143,13 +144,13 @@
 | Use Case | Конечные точки |
 |---|---|
 | UC-01 Просмотреть каталог и карточку книги | `GET /books`, `GET /books/{bookId}`, `GET /genres`, `GET /publishers` |
-| UC-02 Найти книгу и применить фильтры | `GET /books` (`q`, `genreId`, `publisherId`, `minPrice`, `maxPrice`, `inStock`, `sort`), `GET /genres`, `GET /publishers` |
+| UC-02 Найти книгу и применить фильтры | `GET /books` (`q`, `author`, `publicationYear`, `genreId`, `publisherId`, `minPrice`, `maxPrice`, `inStock`, `sort`), `GET /genres`, `GET /publishers` |
 | UC-03 Зарегистрироваться, войти и изменить профиль | `POST /auth/register`, `POST /auth/login`, `GET /me`, `PATCH /me` |
 | UC-04 Управлять корзиной и избранным | `GET /me/cart`, `DELETE /me/cart`, `PUT /me/cart/items/{bookId}`, `DELETE /me/cart/items/{bookId}`, `GET /me/favorites`, `PUT /me/favorites/{bookId}`, `DELETE /me/favorites/{bookId}` |
 | UC-05 Оформить заказ и проверить наличие | `POST /me/orders` |
 | UC-06 Оплатить заказ или повторить оплату | `POST /me/orders/{orderId}/payment-attempts`, `POST /payments/{paymentAttemptId}/result` |
 | UC-07 Посмотреть историю и детали заказов | `GET /me/orders`, `GET /me/orders/{orderId}` |
-| UC-08 Оформить предзаказ | `GET /me/preorders`, `POST /me/preorders`, `DELETE /me/preorders/{preorderId}` |
+| UC-08 Оформить предзаказ | `GET /me/preorders`, `POST /me/preorders`, `GET /me/preorders/{preorderId}`, `DELETE /me/preorders/{preorderId}` |
 | UC-09 Просмотреть уведомления | `GET /me/notifications`, `PATCH /me/notifications/{notificationId}` |
 | UC-10 Добавить или изменить книгу | `POST /admin/books`, `PATCH /admin/books/{bookId}` |
 | UC-11 Передать оплаченный заказ в доставку | `POST /admin/orders/{orderId}/ship` |

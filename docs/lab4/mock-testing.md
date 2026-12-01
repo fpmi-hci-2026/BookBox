@@ -4,8 +4,8 @@
 
 - Разработан контракт [OpenAPI 3.0.3](openapi.yaml) для всех маршрутов задания 3.
 - Для каждого POST, PUT и PATCH определены тело запроса, схема успешного ответа, примеры и коды ошибок.
-- Поднят Mock-сервер на основе контракта и прогнаны 43 проверки: успешные и ошибочные сценарии поиска, аккаунта, корзины, заказа, оплаты, предзаказа, отзывов, администрирования и аналитики.
-- Все 43 проверки пройдены; машинный протокол сохранён в [mock-test-results.json](mock-test-results.json).
+- Поднят Mock-сервер на основе контракта и прогнаны 44 проверки: успешные и ошибочные сценарии поиска, аккаунта, корзины, заказа, оплаты, предзаказа, отзывов, администрирования и аналитики.
+- Все 44 проверки пройдены; машинный протокол сохранён в [mock-test-results.json](mock-test-results.json).
 
 ## Выбранный инструмент
 
@@ -33,7 +33,7 @@ Mock-сервер запускается на `http://127.0.0.1:4010`. Во вт
 npm run test:api
 ```
 
-Команда `test:api` сама запускает Mock-сервер, выполняет 43 запроса, печатает таблицу `PASS/FAIL` и перезаписывает [mock-test-results.json](mock-test-results.json). Если Mock-сервер уже запущен вручную, второй экземпляр не нужен: остановите его перед запуском теста, чтобы порт `4010` был свободен.
+Команда `test:api` сама запускает Mock-сервер, выполняет 44 запроса, печатает таблицу `PASS/FAIL` и перезаписывает [mock-test-results.json](mock-test-results.json). Если Mock-сервер уже запущен вручную, второй экземпляр не нужен: остановите его перед запуском теста, чтобы порт `4010` был свободен.
 
 Интерактивная документация:
 
@@ -54,6 +54,21 @@ python -m http.server 8080 -d docs
 5. Проверить запросы в разделе **Mock Server** или через `curl`, подставив URL SwaggerHub.
 
 ### Bruno
+
+OpenAPI импортирован в Bruno CLI 4.4.0. Два запроса из импортированной коллекции выполнены на локальном Prism. Результаты сохранены в [протоколе Bruno](bruno-results.json).
+
+| Запрос | Фактический результат |
+|---|---|
+| `GET /books` | `200 application/json`, две книги в примере каталога |
+| `POST /books/{bookId}/reviews` с `rating: 6` | `422 application/problem+json`, ошибка поля `rating` и нарушение максимума в заголовке `sl-violations` |
+
+Для воспроизведения запустите `npm run mock:api`, затем импортируйте тот же контракт:
+
+```bash
+npx --yes @usebruno/cli@4.4.0 import openapi --source docs/lab4/openapi.yaml --output /tmp/bookbox-bruno --collection-name BookBox --collection-format bru
+```
+
+Для запросов выберите базовый URL `http://127.0.0.1:4010`. У запроса отзыва задайте учебный заголовок `Authorization: Bearer mock-buyer-token` и оценку 6.
 
 1. Установить Bruno и создать коллекцию **BookBox API**.
 2. **Import Collection** → **OpenAPI** → выбрать `docs/lab4/openapi.yaml`.
@@ -109,7 +124,7 @@ curl -X PUT http://127.0.0.1:4010/me/cart/items/3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a
 curl -X POST http://127.0.0.1:4010/me/orders \
   -H "Authorization: Bearer mock-buyer-token" \
   -H "Content-Type: application/json" \
-  -d '{"delivery":{"method":"courier","city":"Москва","street":"Тверская","house":"12","apartment":"34","recipientName":"Анна Смирнова"},"giftWrap":true}'
+  -d '{"delivery":{"method":"courier","city":"Минск","street":"Книжная","house":"12","apartment":"34","recipientName":"Анна Смирнова"},"giftWrap":true}'
 ```
 
 Ожидается `201` и заказ в статусе `pending_payment`. Ошибочный сценарий нехватки остатка воспроизводится заголовком `Prefer: code=409` и возвращает `application/problem+json` со списком `unavailableItems`.
@@ -144,7 +159,7 @@ curl -X POST http://127.0.0.1:4010/admin/books \
   -H "Authorization: Bearer mock-buyer-token" \
   -H "Prefer: code=403" \
   -H "Content-Type: application/json" \
-  -d '{"title":"Запрещённая операция","publisherId":"7c9e2d4a-1b3f-4e5a-8c6d-9f0a1b2c3d4e","price":100,"stock":1}'
+  -d '{"title":"Запрещённая операция","publisherId":"7c9e2d4a-1b3f-4e5a-8c6d-9f0a1b2c3d4e","authorIds":["a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"],"price":30,"stock":1}'
 ```
 
 Ожидается `403` и `application/problem+json` с кодом `forbidden`.
@@ -165,7 +180,7 @@ curl "http://127.0.0.1:4010/analytics/sales/export?from=2026-11-01&to=2026-11-30
 
 ## Результаты проверки
 
-Дата прогона: **25 ноября 2026 года**. Окружение: Windows 11, Node.js 24.10.0, npm 11.11.0, Prism 5.16.0. Итог: **43 из 43 проверок пройдены**.
+Дата прогона: **1 декабря 2026 года**. Окружение: macOS, Node.js 24.21.0, npm 11.19.0, Prism 5.16.0. Итог: **44 из 44 проверок пройдены**.
 
 | Поток | Успешный сценарий | Ошибочный сценарий | Результат |
 |---|---|---|---|
@@ -192,11 +207,11 @@ curl "http://127.0.0.1:4010/analytics/sales/export?from=2026-11-01&to=2026-11-30
 | Экспорт CSV | `GET /analytics/sales/export` → 200, `text/csv` | — | PASS |
 
 <details>
-<summary>Полный протокол: 43 проверки</summary>
+<summary>Полный протокол: 44 проверки</summary>
 
 | # | Поток | Запрос | Ожидался | Получен | Результат |
 |---|---|---|---|---|---|
-| 1 | Поиск | `GET /books?q=булгаков&inStock=true&sort=price_asc` | 200 | 200 | PASS |
+| 1 | Поиск | `GET /books?q=булгаков&author=Булгаков&publicationYear=2024&inStock=true&sort=price_asc` | 200 | 200 | PASS |
 | 2 | Карточка книги | `GET /books/3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01` | 200 | 200 | PASS |
 | 3 | Карточка книги | `GET /books/00000000-0000-4000-8000-000000000000` | 404 | 404 | PASS |
 | 4 | Отзывы книги | `GET /books/3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01/reviews` | 200 | 200 | PASS |
@@ -209,36 +224,37 @@ curl "http://127.0.0.1:4010/analytics/sales/export?from=2026-11-01&to=2026-11-30
 | 11 | Профиль | `GET /me` | 200 | 200 | PASS |
 | 12 | Профиль | `PATCH /me` | 200 | 200 | PASS |
 | 13 | Корзина | `GET /me/cart` | 200 | 200 | PASS |
-| 14 | Корзина | `PUT /me/cart/items/{bookId}` | 200 | 200 | PASS |
-| 15 | Избранное | `PUT /me/favorites/{bookId}` | 204 | 204 | PASS |
+| 14 | Корзина | `PUT /me/cart/items/3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01` | 200 | 200 | PASS |
+| 15 | Избранное | `PUT /me/favorites/3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01` | 204 | 204 | PASS |
 | 16 | Избранное | `GET /me/favorites` | 200 | 200 | PASS |
 | 17 | История заказов | `GET /me/orders?status=pending_payment` | 200 | 200 | PASS |
 | 18 | Оформление заказа | `POST /me/orders` | 201 | 201 | PASS |
 | 19 | Оформление заказа | `POST /me/orders` | 409 | 409 | PASS |
-| 20 | Детали заказа | `GET /me/orders/{orderId}` | 200 | 200 | PASS |
-| 21 | Оплата | `POST /me/orders/{orderId}/payment-attempts` | 201 | 201 | PASS |
-| 22 | Повтор оплаты | `POST /me/orders/{orderId}/payment-attempts` | 200 | 200 | PASS |
-| 23 | Результат провайдера | `POST /payments/{paymentAttemptId}/result` | 200 | 200 | PASS |
-| 24 | Оплата | `POST /me/orders/{orderId}/payment-attempts` | 409 | 409 | PASS |
+| 20 | Детали заказа | `GET /me/orders/d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70` | 200 | 200 | PASS |
+| 21 | Оплата | `POST /me/orders/d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70/payment-attempts` | 201 | 201 | PASS |
+| 22 | Повтор оплаты | `POST /me/orders/d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70/payment-attempts` | 200 | 200 | PASS |
+| 23 | Результат провайдера | `POST /payments/e5f6a7b8-c9d0-4e1f-8a2b-3c4d5e6f7081/result` | 200 | 200 | PASS |
+| 24 | Оплата | `POST /me/orders/d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70/payment-attempts` | 409 | 409 | PASS |
 | 25 | Предзаказы | `GET /me/preorders?status=waiting` | 200 | 200 | PASS |
 | 26 | Предзаказ | `POST /me/preorders` | 201 | 201 | PASS |
 | 27 | Предзаказ | `POST /me/preorders` | 409 | 409 | PASS |
-| 28 | Предзаказ | `DELETE /me/preorders/{preorderId}` | 204 | 204 | PASS |
-| 29 | Уведомления | `GET /me/notifications?unreadOnly=true` | 200 | 200 | PASS |
-| 30 | Уведомления | `PATCH /me/notifications/{notificationId}` | 200 | 200 | PASS |
-| 31 | Отзыв | `POST /books/{bookId}/reviews` | 201 | 201 | PASS |
-| 32 | Отзыв | `POST /books/{bookId}/reviews` (rating 6) | 422 | 422 | PASS |
-| 33 | Модерация | `GET /admin/reviews?moderationStatus=pending` | 200 | 200 | PASS |
-| 34 | Модерация | `PATCH /admin/reviews/{reviewId}` | 200 | 200 | PASS |
-| 35 | Администрирование | `POST /admin/books` | 201 | 201 | PASS |
-| 36 | Запрет доступа | `POST /admin/books` (роль покупателя) | 403 | 403 | PASS |
-| 37 | Администрирование | `PATCH /admin/books/{bookId}` | 200 | 200 | PASS |
-| 38 | Передача в доставку | `POST /admin/orders/{orderId}/ship` | 200 | 200 | PASS |
-| 39 | Передача в доставку | повтор `POST /admin/orders/{orderId}/ship` | 200 | 200 | PASS |
-| 40 | Аналитика | `GET /analytics/sales?from=...&to=...` | 200 | 200 | PASS |
-| 41 | Аналитика | `GET /analytics/sales?from=2026-12-01&to=2026-11-01` | 400 | 400 | PASS |
-| 42 | Аналитика | `GET /analytics/sales` (роль покупателя) | 403 | 403 | PASS |
-| 43 | Экспорт CSV | `GET /analytics/sales/export?from=...&to=...` | 200 | 200 | PASS |
+| 28 | Предзаказ | `GET /me/preorders/f6a7b8c9-d0e1-4f2a-9b3c-4d5e6f708192` | 200 | 200 | PASS |
+| 29 | Предзаказ | `DELETE /me/preorders/f6a7b8c9-d0e1-4f2a-9b3c-4d5e6f708192` | 204 | 204 | PASS |
+| 30 | Уведомления | `GET /me/notifications?unreadOnly=true` | 200 | 200 | PASS |
+| 31 | Уведомления | `PATCH /me/notifications/a7b8c9d0-e1f2-4a3b-8c4d-5e6f708192a3` | 200 | 200 | PASS |
+| 32 | Отзыв | `POST /books/3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01/reviews` | 201 | 201 | PASS |
+| 33 | Отзыв | `POST /books/3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01/reviews` | 422 | 422 | PASS |
+| 34 | Модерация | `GET /admin/reviews?moderationStatus=pending` | 200 | 200 | PASS |
+| 35 | Модерация | `PATCH /admin/reviews/b8c9d0e1-f2a3-4b4c-9d5e-6f708192a3b4` | 200 | 200 | PASS |
+| 36 | Администрирование | `POST /admin/books` | 201 | 201 | PASS |
+| 37 | Запрет доступа | `POST /admin/books` | 403 | 403 | PASS |
+| 38 | Администрирование | `PATCH /admin/books/3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01` | 200 | 200 | PASS |
+| 39 | Передача в доставку | `POST /admin/orders/d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70/ship` | 200 | 200 | PASS |
+| 40 | Передача в доставку | `POST /admin/orders/d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70/ship` | 200 | 200 | PASS |
+| 41 | Аналитика | `GET /analytics/sales?from=2026-11-01&to=2026-11-30&groupBy=day` | 200 | 200 | PASS |
+| 42 | Аналитика | `GET /analytics/sales?from=2026-12-01&to=2026-11-01` | 400 | 400 | PASS |
+| 43 | Аналитика | `GET /analytics/sales?from=2026-11-01&to=2026-11-30` | 403 | 403 | PASS |
+| 44 | Экспорт CSV | `GET /analytics/sales/export?from=2026-11-01&to=2026-11-30&groupBy=day` | 200 | 200 | PASS |
 
 </details>
 
@@ -246,7 +262,7 @@ curl "http://127.0.0.1:4010/analytics/sales/export?from=2026-11-01&to=2026-11-30
 
 ## Ограничения Mock-проверки
 
-- Внешняя учётная запись SwaggerHub, Postman или Bruno не создавалась: в среде выполнения нет доступа к аккаунту. Контракт проверен локальным Prism; спецификация готова к импорту в любой из этих сервисов по инструкции выше.
+- Bruno CLI работает локально. Для импорта и запросов использована локальная коллекция без учётной записи.
 - Prism не хранит состояние: он не проверяет реальный остаток, уникальность email, владельца заказа и подпись провайдера. Эти проверки описывает контракт, но выполняет сервер.
 - Коды `401`, `403`, `404`, `409` и `400` в ошибочных сценариях выбираются через `Prefer: code=...`, потому что Mock-сервер не умеет отклонять запрос по бизнес-правилу. Для оплаты с двумя успешными кодами Prism по умолчанию выбирает `200`, поэтому создание новой попытки в проверке вызывается с `Prefer: code=201`.
 - `422` для отзыва с оценкой 6 получен настоящей валидацией Prism по JSON-схеме, а не подменой кода.
@@ -258,6 +274,7 @@ curl "http://127.0.0.1:4010/analytics/sales/export?from=2026-11-01&to=2026-11-30
 - [OpenAPI 3.0.3 контракт](openapi.yaml)
 - [Маршруты и коды ответов](routes.md)
 - [Протокол проверки](mock-test-results.json)
+- [Протокол демонстрации в Bruno](bruno-results.json)
 - [Скрипт проверки](../../scripts/lab4/run-mock-tests.mjs)
 - [SwaggerHub: создание API](https://support.smartbear.com/swaggerhub/docs/en/manage-apis/creating-a-new-api.html)
 - [SwaggerHub: Auto Mocking](https://support.smartbear.com/swaggerhub/docs/en/integrations/api-auto-mocking.html)

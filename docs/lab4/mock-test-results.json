@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-25T10:48:29.736Z",
-  "startedAt": "2026-11-25T10:48:29.473Z",
-  "mockServer": "Prism 5.16.0, http://127.0.0.1:4010",
+  "generatedAt": "2026-12-01T18:35:46.274Z",
+  "startedAt": "2026-12-01T18:35:46.161Z",
+  "mockServer": "Prism 5.16.0, http://127.0.0.1:4011",
   "spec": "docs/lab4/openapi.yaml",
   "summary": {
-    "total": 43,
-    "passed": 43,
+    "total": 44,
+    "passed": 44,
     "failed": 0
   },
   "results": [
@@ -13,13 +13,13 @@
       "id": "catalog-search",
       "flow": "Поиск",
       "method": "GET",
-      "path": "/books?q=булгаков&inStock=true&sort=price_asc",
+      "path": "/books?q=булгаков&author=Булгаков&publicationYear=2024&inStock=true&sort=price_asc",
       "expectedStatus": 200,
       "actualStatus": 200,
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"items\":[{\"id\":\"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01\",\"isbn\":\"978-5-04-118123-4\",\"title\":\"Мастер и Маргарита\",\"publicationYear\":2024,\"price\":1290,\"stock\":12,\"preorderEnabled\":false,\"coverUrl\":\"https://cdn.bookbox.example/covers/master-i-ma"
+      "responsePreview": "{\"items\":[{\"id\":\"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01\",\"isbn\":\"978-5-04-118123-4\",\"title\":\"Мастер и Маргарита\",\"publicationYear\":2024,\"price\":43,\"stock\":12,\"preorderEnabled\":false,\"coverUrl\":\"https://cdn.bookbox.example/covers/master-i-marg"
     },
     {
       "id": "catalog-book",
@@ -31,7 +31,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"id\":\"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01\",\"isbn\":\"978-5-04-118123-4\",\"title\":\"Мастер и Маргарита\",\"publicationYear\":2024,\"price\":1290,\"stock\":12,\"preorderEnabled\":false,\"coverUrl\":\"https://cdn.bookbox.example/covers/master-i-margarita.jp"
+      "responsePreview": "{\"id\":\"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01\",\"isbn\":\"978-5-04-118123-4\",\"title\":\"Мастер и Маргарита\",\"publicationYear\":2024,\"price\":43,\"stock\":12,\"preorderEnabled\":false,\"coverUrl\":\"https://cdn.bookbox.example/covers/master-i-margarita.jpg\""
     },
     {
       "id": "catalog-not-found",
@@ -139,7 +139,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"id\":\"c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f\",\"email\":\"anna@example.com\",\"displayName\":\"Анна Смирнова\",\"phone\":\"+7 999 123-45-67\",\"roles\":[\"buyer\"],\"createdAt\":\"2026-10-01T10:00:00Z\",\"updatedAt\":\"2026-11-24T18:15:00Z\"}"
+      "responsePreview": "{\"id\":\"c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f\",\"email\":\"anna@example.com\",\"displayName\":\"Анна Смирнова\",\"phone\":\"+375 29 123-45-67\",\"roles\":[\"buyer\"],\"createdAt\":\"2026-10-01T10:00:00Z\",\"updatedAt\":\"2026-11-24T18:15:00Z\"}"
     },
     {
       "id": "account-update",
@@ -151,7 +151,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"id\":\"c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f\",\"email\":\"anna@example.com\",\"displayName\":\"Анна Смирнова\",\"phone\":\"+7 999 123-45-67\",\"roles\":[\"buyer\"],\"createdAt\":\"2026-10-01T10:00:00Z\",\"updatedAt\":\"2026-11-24T18:15:00Z\"}"
+      "responsePreview": "{\"id\":\"c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f\",\"email\":\"anna@example.com\",\"displayName\":\"Анна Смирнова\",\"phone\":\"+375 29 123-45-67\",\"roles\":[\"buyer\"],\"createdAt\":\"2026-10-01T10:00:00Z\",\"updatedAt\":\"2026-11-24T18:15:00Z\"}"
     },
     {
       "id": "cart-get",
@@ -163,7 +163,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"id\":\"1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e\",\"items\":[{\"book\":{\"id\":\"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01\",\"isbn\":\"978-5-04-118123-4\",\"title\":\"Мастер и Маргарита\",\"publicationYear\":2024,\"price\":1290,\"stock\":12,\"preorderEnabled\":false,\"cover"
+      "responsePreview": "{\"id\":\"1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e\",\"items\":[{\"book\":{\"id\":\"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01\",\"isbn\":\"978-5-04-118123-4\",\"title\":\"Мастер и Маргарита\",\"publicationYear\":2024,\"price\":43,\"stock\":12,\"preorderEnabled\":false,\"coverUr"
     },
     {
       "id": "cart-upsert",
@@ -175,7 +175,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"id\":\"1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e\",\"items\":[{\"book\":{\"id\":\"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01\",\"isbn\":\"978-5-04-118123-4\",\"title\":\"Мастер и Маргарита\",\"publicationYear\":2024,\"price\":1290,\"stock\":12,\"preorderEnabled\":false,\"cover"
+      "responsePreview": "{\"id\":\"1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e\",\"items\":[{\"book\":{\"id\":\"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01\",\"isbn\":\"978-5-04-118123-4\",\"title\":\"Мастер и Маргарита\",\"publicationYear\":2024,\"price\":43,\"stock\":12,\"preorderEnabled\":false,\"coverUr"
     },
     {
       "id": "favorites-add",
@@ -199,7 +199,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"items\":[{\"id\":\"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01\",\"isbn\":\"978-5-04-118123-4\",\"title\":\"Мастер и Маргарита\",\"publicationYear\":2024,\"price\":1290,\"stock\":12,\"preorderEnabled\":false,\"coverUrl\":\"https://cdn.bookbox.example/covers/master-i-ma"
+      "responsePreview": "{\"items\":[{\"id\":\"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01\",\"isbn\":\"978-5-04-118123-4\",\"title\":\"Мастер и Маргарита\",\"publicationYear\":2024,\"price\":43,\"stock\":12,\"preorderEnabled\":false,\"coverUrl\":\"https://cdn.bookbox.example/covers/master-i-marg"
     },
     {
       "id": "orders-list",
@@ -211,7 +211,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"items\":[{\"id\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"pending_payment\",\"delivery\":{\"method\":\"courier\",\"city\":\"Москва\",\"street\":\"Тверская\",\"house\":\"12\",\"apartment\":\"34\",\"recipientName\":\"Анна Смирнова\"},\"giftWrap\":true,\"total\":2580"
+      "responsePreview": "{\"items\":[{\"id\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"pending_payment\",\"delivery\":{\"method\":\"courier\",\"city\":\"Минск\",\"street\":\"Книжная\",\"house\":\"12\",\"apartment\":\"34\",\"recipientName\":\"Анна Смирнова\"},\"giftWrap\":true,\"total\":94,\"it"
     },
     {
       "id": "orders-create",
@@ -223,7 +223,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"id\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"pending_payment\",\"delivery\":{\"method\":\"courier\",\"city\":\"Москва\",\"street\":\"Тверская\",\"house\":\"12\",\"apartment\":\"34\",\"recipientName\":\"Анна Смирнова\"},\"giftWrap\":true,\"total\":2580,\"items\":["
+      "responsePreview": "{\"id\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"pending_payment\",\"delivery\":{\"method\":\"courier\",\"city\":\"Минск\",\"street\":\"Книжная\",\"house\":\"12\",\"apartment\":\"34\",\"recipientName\":\"Анна Смирнова\"},\"giftWrap\":true,\"total\":94,\"items\":[{\"bo"
     },
     {
       "id": "orders-stock-conflict",
@@ -247,7 +247,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"id\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"pending_payment\",\"delivery\":{\"method\":\"courier\",\"city\":\"Москва\",\"street\":\"Тверская\",\"house\":\"12\",\"apartment\":\"34\",\"recipientName\":\"Анна Смирнова\"},\"giftWrap\":true,\"total\":2580,\"items\":["
+      "responsePreview": "{\"id\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"pending_payment\",\"delivery\":{\"method\":\"courier\",\"city\":\"Минск\",\"street\":\"Книжная\",\"house\":\"12\",\"apartment\":\"34\",\"recipientName\":\"Анна Смирнова\"},\"giftWrap\":true,\"total\":94,\"items\":[{\"bo"
     },
     {
       "id": "payment-create",
@@ -259,7 +259,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Статус 201 выбран через Prefer: code=201",
-      "responsePreview": "{\"id\":\"e5f6a7b8-c9d0-4e1f-8a2b-3c4d5e6f7081\",\"orderId\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"pending\",\"amount\":2580,\"providerReference\":null,\"createdAt\":\"2026-11-24T18:26:00Z\",\"completedAt\":null}"
+      "responsePreview": "{\"id\":\"e5f6a7b8-c9d0-4e1f-8a2b-3c4d5e6f7081\",\"orderId\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"pending\",\"amount\":94,\"providerReference\":null,\"createdAt\":\"2026-11-24T18:26:00Z\",\"completedAt\":null}"
     },
     {
       "id": "payment-replay",
@@ -271,7 +271,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Статус 200 выбран через Prefer: code=200",
-      "responsePreview": "{\"id\":\"e5f6a7b8-c9d0-4e1f-8a2b-3c4d5e6f7081\",\"orderId\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"succeeded\",\"amount\":2580,\"providerReference\":\"pay_9f8e7d6c5b4a\",\"createdAt\":\"2026-11-24T18:26:00Z\",\"completedAt\":\"2026-11-24T18:27:00Z\"}"
+      "responsePreview": "{\"id\":\"e5f6a7b8-c9d0-4e1f-8a2b-3c4d5e6f7081\",\"orderId\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"succeeded\",\"amount\":94,\"providerReference\":\"pay_9f8e7d6c5b4a\",\"createdAt\":\"2026-11-24T18:26:00Z\",\"completedAt\":\"2026-11-24T18:27:00Z\"}"
     },
     {
       "id": "payment-provider-result",
@@ -283,7 +283,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"id\":\"e5f6a7b8-c9d0-4e1f-8a2b-3c4d5e6f7081\",\"orderId\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"succeeded\",\"amount\":2580,\"providerReference\":\"pay_9f8e7d6c5b4a\",\"createdAt\":\"2026-11-24T18:26:00Z\",\"completedAt\":\"2026-11-24T18:27:00Z\"}"
+      "responsePreview": "{\"id\":\"e5f6a7b8-c9d0-4e1f-8a2b-3c4d5e6f7081\",\"orderId\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"succeeded\",\"amount\":94,\"providerReference\":\"pay_9f8e7d6c5b4a\",\"createdAt\":\"2026-11-24T18:26:00Z\",\"completedAt\":\"2026-11-24T18:27:00Z\"}"
     },
     {
       "id": "payment-wrong-state",
@@ -307,7 +307,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"items\":[{\"id\":\"f6a7b8c9-d0e1-4f2a-9b3c-4d5e6f708192\",\"book\":{\"id\":\"4a3c7d2f-9b5e-4d8f-8c2b-3e6f907182b3\",\"isbn\":\"978-5-389-12345-6\",\"title\":\"Дюна\",\"publicationYear\":2021,\"price\":1590,\"stock\":0,\"preorderEnabled\":true,\"coverUrl\":\"https://cd"
+      "responsePreview": "{\"items\":[{\"id\":\"f6a7b8c9-d0e1-4f2a-9b3c-4d5e6f708192\",\"book\":{\"id\":\"4a3c7d2f-9b5e-4d8f-8c2b-3e6f907182b3\",\"isbn\":\"978-5-389-12345-6\",\"title\":\"Дюна\",\"publicationYear\":2021,\"price\":53,\"stock\":0,\"preorderEnabled\":true,\"coverUrl\":\"https://cdn."
     },
     {
       "id": "preorders-create",
@@ -319,7 +319,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"id\":\"f6a7b8c9-d0e1-4f2a-9b3c-4d5e6f708192\",\"book\":{\"id\":\"4a3c7d2f-9b5e-4d8f-8c2b-3e6f907182b3\",\"isbn\":\"978-5-389-12345-6\",\"title\":\"Дюна\",\"publicationYear\":2021,\"price\":1590,\"stock\":0,\"preorderEnabled\":true,\"coverUrl\":\"https://cdn.bookbox."
+      "responsePreview": "{\"id\":\"f6a7b8c9-d0e1-4f2a-9b3c-4d5e6f708192\",\"book\":{\"id\":\"4a3c7d2f-9b5e-4d8f-8c2b-3e6f907182b3\",\"isbn\":\"978-5-389-12345-6\",\"title\":\"Дюна\",\"publicationYear\":2021,\"price\":53,\"stock\":0,\"preorderEnabled\":true,\"coverUrl\":\"https://cdn.bookbox.ex"
     },
     {
       "id": "preorders-duplicate",
@@ -332,6 +332,18 @@
       "passed": true,
       "note": "Статус 409 выбран через Prefer: code=409",
       "responsePreview": "{\"type\":\"https://api.bookbox.example/problems/conflict\",\"title\":\"Конфликт состояния\",\"status\":409,\"code\":\"conflict\",\"detail\":\"Операция невозможна в текущем состоянии ресурса.\"}"
+    },
+    {
+      "id": "preorders-detail",
+      "flow": "Предзаказ",
+      "method": "GET",
+      "path": "/me/preorders/f6a7b8c9-d0e1-4f2a-9b3c-4d5e6f708192",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "contentType": "application/json",
+      "passed": true,
+      "note": "Успешный сценарий",
+      "responsePreview": "{\"id\":\"f6a7b8c9-d0e1-4f2a-9b3c-4d5e6f708192\",\"book\":{\"id\":\"4a3c7d2f-9b5e-4d8f-8c2b-3e6f907182b3\",\"isbn\":\"978-5-389-12345-6\",\"title\":\"Дюна\",\"publicationYear\":2021,\"price\":53,\"stock\":0,\"preorderEnabled\":true,\"coverUrl\":\"https://cdn.bookbox.ex"
     },
     {
       "id": "preorders-cancel",
@@ -391,7 +403,7 @@
       "contentType": "application/problem+json",
       "passed": true,
       "note": "Ошибка валидации тела воспроизведена Mock-сервером",
-      "responsePreview": "{\"type\":\"https://api.bookbox.example/problems/validation-failed\",\"title\":\"Ошибка валидации\",\"status\":422,\"code\":\"validation_failed\",\"detail\":\"Проверьте обязательные поля и допустимые значения.\",\"errors\":[{\"field\":\"delivery.city\",\"message\":\""
+      "responsePreview": "{\"type\":\"https://api.bookbox.example/problems/validation-failed\",\"title\":\"Ошибка валидации\",\"status\":422,\"code\":\"validation_failed\",\"detail\":\"Оценка должна быть целым числом от 1 до 5.\",\"errors\":[{\"field\":\"rating\",\"message\":\"Допустимая оцен"
     },
     {
       "id": "reviews-moderation-list",
@@ -427,7 +439,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"id\":\"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01\",\"isbn\":\"978-5-04-118123-4\",\"title\":\"Мастер и Маргарита\",\"publicationYear\":2024,\"price\":1290,\"stock\":12,\"preorderEnabled\":false,\"coverUrl\":\"https://cdn.bookbox.example/covers/master-i-margarita.jp"
+      "responsePreview": "{\"id\":\"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01\",\"isbn\":\"978-5-04-118123-4\",\"title\":\"Мастер и Маргарита\",\"publicationYear\":2024,\"price\":43,\"stock\":12,\"preorderEnabled\":false,\"coverUrl\":\"https://cdn.bookbox.example/covers/master-i-margarita.jpg\""
     },
     {
       "id": "admin-forbidden",
@@ -439,7 +451,7 @@
       "contentType": "application/problem+json",
       "passed": true,
       "note": "Статус 403 выбран через Prefer: code=403",
-      "responsePreview": "{\"type\":\"https://api.bookbox.example/problems/forbidden\",\"title\":\"Недостаточно прав\",\"status\":403,\"code\":\"forbidden\",\"detail\":\"Для этой операции нужна роль admin.\"}"
+      "responsePreview": "{\"type\":\"https://api.bookbox.example/problems/forbidden\",\"title\":\"Недостаточно прав\",\"status\":403,\"code\":\"forbidden\",\"detail\":\"Текущая роль не позволяет выполнить эту операцию.\"}"
     },
     {
       "id": "admin-book-update",
@@ -451,7 +463,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"id\":\"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01\",\"isbn\":\"978-5-04-118123-4\",\"title\":\"Мастер и Маргарита\",\"publicationYear\":2024,\"price\":1290,\"stock\":12,\"preorderEnabled\":false,\"coverUrl\":\"https://cdn.bookbox.example/covers/master-i-margarita.jp"
+      "responsePreview": "{\"id\":\"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01\",\"isbn\":\"978-5-04-118123-4\",\"title\":\"Мастер и Маргарита\",\"publicationYear\":2024,\"price\":43,\"stock\":12,\"preorderEnabled\":false,\"coverUrl\":\"https://cdn.bookbox.example/covers/master-i-margarita.jpg\""
     },
     {
       "id": "admin-ship",
@@ -463,7 +475,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"id\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"shipped\",\"delivery\":{\"method\":\"courier\",\"city\":\"Москва\",\"street\":\"Тверская\",\"house\":\"12\",\"apartment\":\"34\",\"recipientName\":\"Анна Смирнова\"},\"giftWrap\":true,\"total\":2580,\"items\":[{\"bookId"
+      "responsePreview": "{\"id\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"shipped\",\"delivery\":{\"method\":\"courier\",\"city\":\"Минск\",\"street\":\"Книжная\",\"house\":\"12\",\"apartment\":\"34\",\"recipientName\":\"Анна Смирнова\"},\"giftWrap\":true,\"total\":94,\"items\":[{\"bookId\":\"3"
     },
     {
       "id": "admin-ship-replay",
@@ -475,7 +487,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"id\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"shipped\",\"delivery\":{\"method\":\"courier\",\"city\":\"Москва\",\"street\":\"Тверская\",\"house\":\"12\",\"apartment\":\"34\",\"recipientName\":\"Анна Смирнова\"},\"giftWrap\":true,\"total\":2580,\"items\":[{\"bookId"
+      "responsePreview": "{\"id\":\"d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70\",\"status\":\"shipped\",\"delivery\":{\"method\":\"courier\",\"city\":\"Минск\",\"street\":\"Книжная\",\"house\":\"12\",\"apartment\":\"34\",\"recipientName\":\"Анна Смирнова\"},\"giftWrap\":true,\"total\":94,\"items\":[{\"bookId\":\"3"
     },
     {
       "id": "analytics-report",
@@ -487,7 +499,7 @@
       "contentType": "application/json",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "{\"period\":{\"from\":\"2026-11-01\",\"to\":\"2026-11-30\"},\"totals\":{\"orders\":27,\"units\":39,\"revenue\":50865.5,\"averageOrderValue\":1883.91},\"series\":[{\"bucket\":\"2026-11-01\",\"orders\":12,\"units\":18,\"revenue\":23220},{\"bucket\":\"2026-11-02\",\"orders\":15,\"u"
+      "responsePreview": "{\"period\":{\"from\":\"2026-11-01\",\"to\":\"2026-11-30\"},\"totals\":{\"orders\":27,\"units\":39,\"revenue\":1695.52,\"averageOrderValue\":62.8},\"series\":[{\"bucket\":\"2026-11-01\",\"orders\":12,\"units\":18,\"revenue\":774},{\"bucket\":\"2026-11-02\",\"orders\":15,\"units\""
     },
     {
       "id": "analytics-invalid-period",
@@ -499,7 +511,7 @@
       "contentType": "application/problem+json",
       "passed": true,
       "note": "Статус 400 выбран через Prefer: code=400",
-      "responsePreview": "{\"type\":\"https://api.bookbox.example/problems/bad-request\",\"title\":\"Некорректный запрос\",\"status\":400,\"code\":\"bad_request\",\"detail\":\"Параметр from должен быть датой в формате YYYY-MM-DD.\"}"
+      "responsePreview": "{\"type\":\"https://api.bookbox.example/problems/bad-request\",\"title\":\"Некорректный запрос\",\"status\":400,\"code\":\"bad_request\",\"detail\":\"Проверьте формат дат и убедитесь, что начало периода не позже его окончания.\"}"
     },
     {
       "id": "analytics-forbidden",
@@ -511,7 +523,7 @@
       "contentType": "application/problem+json",
       "passed": true,
       "note": "Статус 403 выбран через Prefer: code=403",
-      "responsePreview": "{\"type\":\"https://api.bookbox.example/problems/forbidden\",\"title\":\"Недостаточно прав\",\"status\":403,\"code\":\"forbidden\",\"detail\":\"Для этой операции нужна роль admin.\"}"
+      "responsePreview": "{\"type\":\"https://api.bookbox.example/problems/forbidden\",\"title\":\"Недостаточно прав\",\"status\":403,\"code\":\"forbidden\",\"detail\":\"Текущая роль не позволяет выполнить эту операцию.\"}"
     },
     {
       "id": "analytics-export",
@@ -523,7 +535,7 @@
       "contentType": "text/csv",
       "passed": true,
       "note": "Успешный сценарий",
-      "responsePreview": "date,orders,units,revenue\n2026-11-01,12,18,23220.00\n2026-11-02,15,21,27645.50\n"
+      "responsePreview": "date,orders,units,revenue\n2026-11-01,12,18,774.00\n2026-11-02,15,21,921.52\n"
     }
   ]
 }

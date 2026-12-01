@@ -32,8 +32,8 @@ const providerAuth = {
 const orderBody = {
   delivery: {
     method: 'courier',
-    city: 'Москва',
-    street: 'Тверская',
+    city: 'Минск',
+    street: 'Книжная',
     house: '12',
     apartment: '34',
     recipientName: 'Анна Смирнова',
@@ -43,7 +43,7 @@ const orderBody = {
 
 const cases = [
   // Каталог и поиск
-  { id: 'catalog-search', flow: 'Поиск', method: 'GET', path: '/books?q=булгаков&inStock=true&sort=price_asc', expect: 200 },
+  { id: 'catalog-search', flow: 'Поиск', method: 'GET', path: '/books?q=булгаков&author=Булгаков&publicationYear=2024&inStock=true&sort=price_asc', expect: 200 },
   { id: 'catalog-book', flow: 'Карточка книги', method: 'GET', path: `/books/${ids.book}`, expect: 200 },
   { id: 'catalog-not-found', flow: 'Карточка книги', method: 'GET', path: `/books/${ids.missing}`, expect: 404, preferCode: 404 },
   { id: 'catalog-reviews', flow: 'Отзывы книги', method: 'GET', path: `/books/${ids.book}/reviews`, expect: 200 },
@@ -56,7 +56,7 @@ const cases = [
     flow: 'Регистрация',
     method: 'POST',
     path: '/auth/register',
-    body: { email: 'anna@example.com', password: 'CorrectHorse42', displayName: 'Анна Смирнова', phone: '+7 999 123-45-67' },
+    body: { email: 'anna@example.com', password: 'CorrectHorse42', displayName: 'Анна Смирнова', phone: '+375 29 123-45-67' },
     expect: 201,
   },
   {
@@ -92,7 +92,7 @@ const cases = [
     method: 'PATCH',
     path: '/me',
     headers: buyerAuth,
-    body: { displayName: 'Анна Смирнова', phone: '+7 999 765-43-21' },
+    body: { displayName: 'Анна Смирнова', phone: '+375 29 765-43-21' },
     expect: 200,
   },
 
@@ -150,7 +150,7 @@ const cases = [
     method: 'POST',
     path: `/payments/${ids.payment}/result`,
     headers: providerAuth,
-    body: { status: 'succeeded', providerReference: 'pay_9f8e7d6c5b4a', amount: 2580.0 },
+    body: { status: 'succeeded', providerReference: 'pay_9f8e7d6c5b4a', amount: 94.0 },
     expect: 200,
   },
   {
@@ -185,6 +185,7 @@ const cases = [
     expect: 409,
     preferCode: 409,
   },
+  { id: 'preorders-detail', flow: 'Предзаказ', method: 'GET', path: `/me/preorders/${ids.preorder}`, headers: buyerAuth, expect: 200 },
   { id: 'preorders-cancel', flow: 'Предзаказ', method: 'DELETE', path: `/me/preorders/${ids.preorder}`, headers: buyerAuth, expect: 204 },
   { id: 'notifications-list', flow: 'Уведомления', method: 'GET', path: '/me/notifications?unreadOnly=true', headers: buyerAuth, expect: 200 },
   {
@@ -254,7 +255,7 @@ const cases = [
     method: 'POST',
     path: '/admin/books',
     headers: buyerAuth,
-    body: { title: 'Запрещённая операция', publisherId: '7c9e2d4a-1b3f-4e5a-8c6d-9f0a1b2c3d4e', price: 100, stock: 1 },
+    body: { title: 'Запрещённая операция', publisherId: '7c9e2d4a-1b3f-4e5a-8c6d-9f0a1b2c3d4e', authorIds: ['a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d'], price: 30, stock: 1 },
     expect: 403,
     preferCode: 403,
   },
