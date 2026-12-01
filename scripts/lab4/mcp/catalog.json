@@ -1,0 +1,5 @@
+[
+  {"id":"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01","title":"Мастер и Маргарита","authors":["Михаил Булгаков"],"stock":12,"preorderEnabled":false},
+  {"id":"4a3c7d2f-9b5e-4d8f-8c2b-3e6f907182b3","title":"Дюна","authors":["Фрэнк Герберт"],"stock":0,"preorderEnabled":true},
+  {"id":"a765d822-86ac-4371-a9cd-2dbd60eb3f8e","title":"Белая гвардия","authors":["Михаил Булгаков"],"stock":3,"preorderEnabled":false}
+]
