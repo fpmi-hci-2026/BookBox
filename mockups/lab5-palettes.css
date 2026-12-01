@@ -1,0 +1,25 @@
+/* Цветовые варианты каталога для визуального исследования ЛР № 5. */
+body.theme-hifi[data-lab5-palette] {
+  --muted: #505b6b;
+  background-color: var(--paper);
+}
+
+.theme-hifi[data-lab5-palette="b"] {
+  --paper: #edf3fa;
+  --line: #d7e1ee;
+  --deep: #2f4462;
+  --deep-dark: #23344c;
+  --gold: #84a4cf;
+}
+
+.theme-hifi[data-lab5-palette="c"] {
+  --paper: #fbf0f3;
+  --line: #eedce2;
+  --deep: #622f44;
+  --deep-dark: #4a2333;
+  --gold: #c296a4;
+}
+
+.theme-hifi[data-lab5-palette] :is(.counter, .book-badge) {
+  color: #111827;
+}
