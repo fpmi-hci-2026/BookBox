@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-01T18:35:46.274Z",
-  "startedAt": "2026-12-01T18:35:46.161Z",
-  "mockServer": "Prism 5.16.0, http://127.0.0.1:4011",
+  "generatedAt": "2026-12-02T08:11:50.592Z",
+  "startedAt": "2026-12-02T08:11:50.073Z",
+  "mockServer": "Prism 5.16.0, http://127.0.0.1:4010",
   "spec": "docs/lab4/openapi.yaml",
   "summary": {
     "total": 44,

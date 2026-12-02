@@ -8,6 +8,8 @@ API спроектирован в OpenAPI 3.0.3 и проверен на Mock-с
 - [OpenAPI-контракт](lab4/openapi.yaml)
 - [Интерактивная документация Swagger UI](lab4/api.html)
 - [Mock-сервер и результаты проверки](lab4/mock-testing.md)
+- [Инфраструктура и CI/CD](lab4/infrastructure.md)
+- [План работ по бэкенду](lab4/backend-plan.md)
 
 Базовый URL проекта: `https://api.bookbox.example/v1`. Формат данных — JSON, ошибки — `application/problem+json` (RFC 7807), аутентификация — Bearer JWT. Для локальной проверки Mock-сервер запускается командами:
 
@@ -15,6 +17,7 @@ API спроектирован в OpenAPI 3.0.3 и проверен на Mock-с
 npm install
 npm run mock:api
 npm run test:api
+npm run check
 ```
 
 ## Назначение
@@ -43,4 +46,4 @@ BookBox состоит из веб-клиента, мобильного клие
 - [ЛР2: система поиска и метаданные](lab2.md#64-система-поиска)
 - [ЛР4: требования API и Use Case](lab4/requirements.md)
 
-**Статус:** контракт API готов и проверен на Mock-сервере; реализация серверной части находится в отдельном репозитории BookBox-Server.
+**Статус:** контракт API готов и проверен на Mock-сервере; инфраструктура, CI/CD и план бэкенда подготовлены в ЛР4. Реализация серверной части находится в отдельном репозитории BookBox-Server.

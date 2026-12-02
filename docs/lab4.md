@@ -6,13 +6,13 @@
 
 **Группа:** 11.
 
-**Состояние отчёта:** 1 декабря 2026 года. Выполнены задания 1–5.
+**Состояние отчёта:** 2 декабря 2026 года. Выполнены задания 1–6.
 
 ## Цель работы
 
 Цель лабораторной работы — спроектировать и задокументировать API BookBox: уточнить модель требований и данных, определить маршруты и конечные точки, описать контракт в OpenAPI и проверить его с помощью Mock-сервера.
 
-Входными данными служат требования, пользовательские истории, варианты использования и модели процессов из [ЛР3](lab3.md). Результаты заданий 1–4 собраны в [каталоге ЛР4](lab4/README.md). На основе модели требований задания 1 оформлено [техническое задание BookBox](lab4/task.md). Для группы 11 критерии методички предусматривают задания 1–5. Команда также планирует выполнить задание 6.
+Входными данными служат требования, пользовательские истории, варианты использования и модели процессов из [ЛР3](lab3.md). Результаты заданий 1–4 собраны в [каталоге ЛР4](lab4/README.md). На основе модели требований задания 1 оформлено [техническое задание BookBox](lab4/task.md). Для группы 11 критерии методички предусматривают задания 1–5; дополнительно выполнено задание 6.
 
 ## 1. Модель требований и реестр вариантов использования
 
@@ -115,6 +115,34 @@ Mock-сервер проверяет форму контракта, но не з
 
 Доступны [инструкция запуска и примеры](lab4/mcp/README.md), [протокол Inspector](lab4/mcp/inspector-results.json), [код сервера](https://github.com/fpmi-hci-2026/BookBox/blob/lab4/scripts/lab4/mcp/server.mjs), [учебный каталог](https://github.com/fpmi-hci-2026/BookBox/blob/lab4/scripts/lab4/mcp/catalog.json) и [страница GitHub Wiki](https://github.com/fpmi-hci-2026/BookBox/wiki/MCP-сервер-BookBox).
 
+## 6. Инфраструктура и CI/CD
+
+Спроектирован и подготовлен контур разработки и доставки BookBox. Репозитории `BookBox`, `BookBox-Server`, `BookBox-Web` и `BookBox-Mobile` используют ветки `main` (production) и `develop` (тестовая), рабочие ветки `feature/*` и `fix/*`. Merge в защищённые ветки выполняется через pull request после зелёного CI и ревью. План из 45 задач распределён по пяти спринтам; для каждой задачи указаны API-FR, Use Case, исполнитель, оценка и зависимости.
+
+![Инфраструктура BookBox](images/lab4/infrastructure.svg)
+
+_Рисунок 4. Локальное окружение, GitHub Actions и облачная доставка BookBox._
+
+| Компонент | Реализация | Проверка |
+|---|---|---|
+| Backend Hello World | Node.js 22, `/health`, `/api/v1/books` | 6/6 тестов `node:test` |
+| Web Hello World | Nginx, proxy `/api/` к backend | конфигурация и Dockerfile |
+| Локальный стек | `docker-compose.yml`: web, server, PostgreSQL 16 | `npm run test:config` |
+| CI/CD | `.github/workflows/ci.yml`: 5 jobs | YAML-валидация и `docker compose config` в CI |
+| Swagger | `npm run build:docs` → `dist/openapi.yaml`, `api.html`, манифест | 27 путей, 35 операций, 47 схем |
+| SonarQube | локальный Compose + SonarCloud в CI | конфигурация `sonar-project.properties` |
+| Публикация | GitHub Pages и Render Blueprint | `render.yaml`, deploy hook |
+
+Локальный запуск:
+
+```bash
+npm run check                      # тесты сервера, конфигурации, Swagger
+docker compose up --build -d       # web :8080, server :3000, PostgreSQL
+curl http://127.0.0.1:3000/health
+```
+
+На этой машине Docker и аккаунт Render недоступны, поэтому образы не собирались, а облачный deploy не выполнялся. Синтаксис Compose, Render и workflow проверен, backend запущен локально: `/health` вернул `ok`, каталог — две демонстрационные книги. Подробности, команды и ограничения — в [отчёте по инфраструктуре](lab4/infrastructure.md); план работ — в [backend-plan.md](lab4/backend-plan.md).
+
 ## Распределение работы
 
 | Работа | Участник | Состояние |
@@ -124,12 +152,13 @@ Mock-сервер проверяет форму контракта, но не з
 | Задание 3: маршруты и OpenAPI | Второй разработчик | Выполнено |
 | Задание 4: Mock-сервер и проверка | Второй разработчик | Выполнено |
 | Задание 5: MCP-сервер и демонстрация | Назар при подготовке материалов с Codex | Выполнено |
+| Задание 6: инфраструктура, CI/CD, Docker, план бэкенда | Тимофей | Выполнено |
 
 ## Проверка материалов и дальнейшая работа
 
 После сверки с требованиями ЛР3 денежные примеры приведены к BYN. В поиск добавлены фильтры по автору и году издания. Появился маршрут для открытия своего предзаказа из уведомления. При создании книги требуется хотя бы один автор. Обновлённый контракт загружается в Prism, результат повторного прогона — 44/44.
 
-В задании 6 план работ по бэкенду и API составляется на основе [технического задания](lab4/task.md).
+В задании 6 подготовлены план работ по бэкенду, Docker Compose, CI/CD, генерация Swagger, SonarQube и Render Blueprint. Для полной демонстрации осталось установить Docker, подключить секреты `SONAR_TOKEN` и `RENDER_DEPLOY_HOOK_URL`, создать проекты GitHub и каналы Slack. Эти шаги требуют доступа к организации и внешним сервисам.
 
 ## Источники
 
@@ -140,3 +169,7 @@ Mock-сервер проверяет форму контракта, но не з
 - [Пример проектирования REST API библиотеки GetAnalyst](https://disk.yandex.ru/d/jmjhxXNJC6qKiw)
 - [Swagger Petstore OpenAPI 3.0](https://petstore3.swagger.io/)
 - [RFC 7807: Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc7807)
+- [Docker Compose](https://docs.docker.com/compose/)
+- [GitHub Actions](https://docs.github.com/actions)
+- [Render Blueprint](https://render.com/docs/blueprint-spec)
+- [SonarQube](https://docs.sonarsource.com/sonarqube/latest/)

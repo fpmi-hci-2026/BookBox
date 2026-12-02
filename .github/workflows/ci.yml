@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, lab4, lab5]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    name: API contract and Swagger build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Mock-проверка контракта
+        run: npm run test:api
+      - name: Генерация Swagger-артефактов
+        run: npm run build:docs
+      - name: Проверка манифеста сборки
+        run: node -e "const m=require('./dist/swagger-build.json'); if(!m.operations||!m.sha256) process.exit(1)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swagger-dist
+          path: dist/
+          retention-days: 14
+
+  infrastructure:
+    name: Hello World backend tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Тесты сервера без внешних зависимостей
+        run: npm run test:infra
+      - name: Проверка YAML-конфигураций
+        run: npm run test:config
+
+  docker:
+    name: Docker build and compose validation
+    runs-on: ubuntu-latest
+    needs: [contract, infrastructure]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Сборка образа BookBox-Server
+        uses: docker/build-push-action@v6
+        with:
+          context: ./infra/server
+          push: false
+          tags: bookbox-server:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Сборка образа BookBox-Web
+        uses: docker/build-push-action@v6
+        with:
+          context: ./infra/web
+          push: false
+          tags: bookbox-web:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Проверка docker-compose
+        run: docker compose config --quiet
+
+  sonarqube:
+    name: SonarQube quality gate
+    runs-on: ubuntu-latest
+    needs: [contract, infrastructure]
+    if: ${{ secrets.SONAR_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests with coverage
+        run: node --test --experimental-test-coverage infra/server/test/server.test.mjs
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+
+  deploy:
+    name: Deploy backend to Render
+    runs-on: ubuntu-latest
+    needs: [docker]
+    if: ${{ github.ref == 'refs/heads/main' && secrets.RENDER_DEPLOY_HOOK_URL != '' }}
+    steps:
+      - name: Trigger Render deploy hook
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
