@@ -9,7 +9,8 @@
  * потому что <use href="file.svg#id"> не работает на file://.
  */
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, dirname, basename } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -93,6 +94,11 @@ export const TARGETS = [
   { name: "dark-web-catalog", autoHeight: true, src: "web/catalog.html?theme=dark", width: 1440, height: 1620, out: "../docs/images/lab2/dark-web-catalog.png" },
   { name: "dark-mobile-book", windowWidth: 500, cropWidth: 375, src: "mobile/book.html?theme=dark", width: 375, height: 670, out: "../docs/images/lab2/dark-mobile-book.png" },
 
+  ...["a", "b", "c"].flatMap((palette) => [
+    { name: `lab5-catalog-web-${palette}`, palette, autoHeight: true, src: "web/catalog.html?theme=hifi", width: 1440, height: 1620, out: `../docs/images/lab5/catalog-web-${palette}.png` },
+    { name: `lab5-catalog-mobile-${palette}`, palette, windowWidth: 500, cropWidth: 375, src: "mobile/catalog.html?theme=hifi", width: 375, height: 670, out: `../docs/images/lab5/catalog-mobile-${palette}.png` },
+  ]),
+
   { name: "stage7-contact", src: "preview/stage7-contact-sheet.html", width: 1440, height: 3000, out: "preview/stage7-contact-sheet.png" },
 
   // эскизы
@@ -103,7 +109,7 @@ export const TARGETS = [
   { name: "sketch-checkout", src: "sketches/checkout.svg", width: 1000, height: 700, out: "../docs/images/lab2/sketch-checkout.png" },
 ];
 
-function buildPage(src) {
+function buildPage(src, palette) {
   const [file, query] = src.split("?");
   const abs = join(HERE, file);
   if (!existsSync(abs)) throw new Error(`Нет файла: ${abs}`);
@@ -116,18 +122,23 @@ function buildPage(src) {
       html = html.replaceAll(token, readFileSync(join(HERE, file), "utf8"));
     }
   }
+  if (palette) {
+    html = html.replace("</head>", '  <link rel="stylesheet" href="../lab5-palettes.css">\n</head>');
+    html = html.replace("<body ", `<body data-lab5-palette="${palette}" `);
+  }
 
   // пишем рядом с исходником, чтобы относительные пути к CSS и шрифтам работали
-  const out = join(dirname(abs), "." + basename(abs));
+  const out = join(dirname(abs), palette ? `.lab5-${palette}-${basename(abs)}` : "." + basename(abs));
   writeFileSync(out, html);
   return { path: out, query: query ? `?${query}` : "" };
 }
 
-function measureHeight(url, width, height) {
+function measureHeight(url, width, height, profile) {
   const dom = execFileSync(
     CHROME,
     [
       "--headless=new",
+      `--user-data-dir=${profile}`,
       "--disable-gpu",
       "--allow-file-access-from-files",
       "--hide-scrollbars",
@@ -142,8 +153,8 @@ function measureHeight(url, width, height) {
   return m ? parseInt(m[1], 10) : null;
 }
 
-function shoot(target) {
-  const { path, query } = buildPage(target.src);
+function shoot(target, profile) {
+  const { path, query } = buildPage(target.src, target.palette);
   const out = join(HERE, target.out);
   mkdirSync(dirname(out), { recursive: true });
 
@@ -153,7 +164,7 @@ function shoot(target) {
   let height = target.height;
   if (target.autoHeight) {
     const sep = query ? "&" : "?";
-    const measured = measureHeight(url + sep + "measure=1", target.windowWidth || target.width, target.height);
+    const measured = measureHeight(url + sep + "measure=1", target.windowWidth || target.width, target.height, profile);
     if (measured) height = measured + 2;
   }
 
@@ -161,6 +172,7 @@ function shoot(target) {
     CHROME,
     [
       "--headless=new",
+      `--user-data-dir=${profile}`,
       "--disable-gpu",
       "--hide-scrollbars",
       "--allow-file-access-from-files",
@@ -197,5 +209,10 @@ if (!selected.length) {
   process.exit(1);
 }
 
-for (const target of selected) shoot(target);
+const profile = mkdtempSync(join(tmpdir(), "bookbox-render-"));
+try {
+  for (const target of selected) shoot(target, profile);
+} finally {
+  rmSync(profile, { recursive: true, force: true });
+}
 console.log(`Готово: ${selected.length} шт.`);

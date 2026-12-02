@@ -9,3 +9,8 @@ AGENTS.md
 mockups/preview/
 **/.*.html
 mockups/.build/
+dist/
+coverage/
+.env
+.env.*
+!.env.example

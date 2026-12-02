@@ -1,0 +1,83 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+skinparam componentStyle rectangle
+skinparam node {
+  BackgroundColor #F7F4EE
+  BorderColor #B08D57
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #2F5D62
+}
+skinparam database {
+  BackgroundColor #EDF3FA
+  BorderColor #2F4462
+}
+skinparam arrowColor #505B6B
+
+title BookBox — инфраструктура разработки и доставки (ЛР4, задание 6)
+
+actor "Покупатель\n(браузер)" as Buyer
+actor "Покупатель\n(мобильное приложение)" as MobileUser
+actor "Разработчик" as Dev
+
+cloud "GitHub" as GitHub {
+  component "BookBox\nдокументация и API" as Repo
+  component "BookBox-Server" as RepoServer
+  component "BookBox-Web" as RepoWeb
+  component "BookBox-Mobile" as RepoMobile
+  component "GitHub Actions\nCI/CD" as Actions
+  component "GitHub Pages\n/docs" as Pages
+  component "GitHub Projects\nплан работ" as Projects
+}
+
+node "Рабочее место разработчика" as DevEnv {
+  component "Docker Desktop\nили Docker Engine" as Docker
+  component "Node.js 22+\nnpm" as Node
+  component "SonarQube\nhttp://localhost:9000" as SonarLocal
+  component "Prism Mock\nhttp://localhost:4010" as Prism
+}
+
+node "Render (free plan)" as Render {
+  component "bookbox-server\nDocker-контейнер" as RenderServer
+  component "bookbox-web\nстатический сайт" as RenderWeb
+}
+
+node "Локальное окружение Docker Compose" as Local {
+  component "web\nnginx:1.27" as Web
+  component "server\nnode:22-alpine" as Server
+  database "db\nPostgreSQL 16" as Db
+}
+
+cloud "SonarCloud\nquality gate" as SonarCloud
+
+Buyer --> RenderWeb : HTTPS
+Buyer --> Web : http://localhost:8080
+MobileUser --> RenderServer : HTTPS /api/v1
+MobileUser --> Server : http://localhost:3000
+
+RenderWeb --> RenderServer : /api/*, /health
+Web --> Server : proxy /api/*, /health
+Server --> Db : DATABASE_URL
+RenderServer --> Db : DATABASE_URL (план)
+
+Dev --> DevEnv
+Dev --> GitHub : git push / pull request
+DevEnv --> Repo : clone, commit
+Docker --> Local : docker compose up
+Node --> Prism : npm run mock:api
+Actions --> Repo : checkout, npm ci
+Actions --> SonarCloud : sonar-scanner
+Actions --> RenderServer : deploy hook
+Actions --> Pages : публикация docs
+Actions --> Local : docker build / compose config
+Projects --> Repo : задачи и статусы
+SonarLocal --> Dev : локальный отчёт
+RepoServer --> Actions : тесты и сборка
+RepoWeb --> Actions : сборка образа
+RepoMobile --> Actions : сборка (план)
+
+@enduml

@@ -1,0 +1,22 @@
+{
+  "name": "bookbox",
+  "private": true,
+  "type": "module",
+  "description": "Документация, Mock-проверка API и инфраструктура BookBox",
+  "scripts": {
+    "mock:api": "prism mock docs/lab4/openapi.yaml --port 4010",
+    "test:api": "node scripts/lab4/run-mock-tests.mjs",
+    "test:infra": "node --test infra/server/test/server.test.mjs",
+    "test:config": "node scripts/lab4/validate-config.mjs",
+    "build:docs": "node scripts/lab4/generate-swagger.mjs",
+    "check": "npm run test:infra && npm run test:config && npm run build:docs"
+  },
+  "devDependencies": {
+    "@stoplight/prism-cli": "^5.16.0",
+    "yaml": "^2.8.1"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  }
+}

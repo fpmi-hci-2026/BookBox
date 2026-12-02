@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BookBox Web — Hello World</title>
+  <style>
+    :root {
+      --paper: #f7f4ee;
+      --ink: #1f2937;
+      --muted: #505b6b;
+      --deep: #2f5d62;
+      --deep-dark: #24494d;
+      --gold: #b08d57;
+      --line: #e6e0d4;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      color: var(--ink);
+      background: radial-gradient(circle at 20% 10%, #fdf8ee, var(--paper) 55%);
+      font: 16px/1.55 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    main {
+      width: min(760px, 100%);
+      padding: 40px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: 0 12px 40px rgba(31, 41, 55, 0.08);
+    }
+    .logo {
+      margin: 0 0 8px;
+      color: var(--deep);
+      font: 700 34px/1.1 Georgia, 'Times New Roman', serif;
+      letter-spacing: -0.02em;
+    }
+    .logo span { color: var(--gold); }
+    h1 { margin: 0 0 12px; font-size: 24px; }
+    p { margin: 0 0 20px; color: var(--muted); }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      color: #1f5136;
+      background: #e8f4ec;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .status::before {
+      content: '';
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #3f7d58;
+    }
+    code {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--paper);
+      font-size: 14px;
+    }
+    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    a {
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--deep-dark);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    a:hover { border-color: var(--gold); }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="logo">Book<span>Box</span></p>
+    <h1>Веб-приложение запущено</h1>
+    <p>
+      Это контейнер-заглушка для проверки инфраструктуры ЛР4. Nginx раздаёт
+      статическую страницу и проксирует запросы <code>/api/</code> и
+      <code>/health</code> к сервису <code>server</code>.
+    </p>
+    <span class="status">Hello World · окружение работает</span>
+    <div class="links">
+      <a href="/api/v1/books">Каталог API</a>
+      <a href="/health">Healthcheck</a>
+    </div>
+  </main>
+</body>
+</html>

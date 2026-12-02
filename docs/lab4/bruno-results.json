@@ -1,0 +1,48 @@
+{
+  "client": "Bruno CLI 4.4.0",
+  "mock": "Prism 5.16.0",
+  "results": [
+    {
+      "method": "GET",
+      "path": "/books",
+      "status": 200,
+      "contentType": "application/json",
+      "itemsReturned": 2
+    },
+    {
+      "method": "POST",
+      "path": "/books/3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01/reviews",
+      "status": 422,
+      "contentType": "application/problem+json",
+      "requestBody": {
+        "rating": 6,
+        "body": "Одна из лучших книг, которые я читала."
+      },
+      "responseBody": {
+        "type": "https://api.bookbox.example/problems/validation-failed",
+        "title": "Ошибка валидации",
+        "status": 422,
+        "code": "validation_failed",
+        "detail": "Оценка должна быть целым числом от 1 до 5.",
+        "errors": [
+          {
+            "field": "rating",
+            "message": "Допустимая оценка от 1 до 5"
+          }
+        ]
+      },
+      "schemaViolations": [
+        {
+          "location": [
+            "request",
+            "body",
+            "rating"
+          ],
+          "severity": "Error",
+          "code": "maximum",
+          "message": "Request body property rating must be <= 5"
+        }
+      ]
+    }
+  ]
+}

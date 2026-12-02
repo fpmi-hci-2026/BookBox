@@ -1,0 +1,271 @@
+{
+  "inspector": "2.13.0",
+  "transport": "stdio",
+  "schemaPortability": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "tools": {
+    "tools": [
+      {
+        "name": "search_books",
+        "description": "Найти учебные карточки BookBox по части названия или имени автора.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "inStockOnly": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "authors": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "stock": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "preorderEnabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "authors",
+                  "stock",
+                  "preorderEnabled"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "additionalProperties": false
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      {
+        "name": "check_inventory",
+        "description": "Проверить остаток учебной книги по UUID из результата поиска.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "bookId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "required": [
+            "bookId"
+          ],
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "found": {
+              "type": "boolean"
+            },
+            "book": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "authors": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "stock": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "preorderEnabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "authors",
+                    "stock",
+                    "preorderEnabled"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "inStock": {
+              "anyOf": [
+                {
+                  "type": "boolean",
+                  "description": "Остаток больше нуля."
+                },
+                {
+                  "type": "null",
+                  "description": "Книга не найдена."
+                }
+              ]
+            }
+          },
+          "required": [
+            "found",
+            "book",
+            "inStock"
+          ],
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "additionalProperties": false
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      }
+    ]
+  },
+  "search": {
+    "items": [
+      {
+        "id": "3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01",
+        "title": "Мастер и Маргарита",
+        "authors": [
+          "Михаил Булгаков"
+        ],
+        "stock": 12,
+        "preorderEnabled": false
+      },
+      {
+        "id": "a765d822-86ac-4371-a9cd-2dbd60eb3f8e",
+        "title": "Белая гвардия",
+        "authors": [
+          "Михаил Булгаков"
+        ],
+        "stock": 3,
+        "preorderEnabled": false
+      }
+    ]
+  },
+  "inStock": {
+    "found": true,
+    "book": {
+      "id": "3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01",
+      "title": "Мастер и Маргарита",
+      "authors": [
+        "Михаил Булгаков"
+      ],
+      "stock": 12,
+      "preorderEnabled": false
+    },
+    "inStock": true
+  },
+  "preorder": {
+    "found": true,
+    "book": {
+      "id": "4a3c7d2f-9b5e-4d8f-8c2b-3e6f907182b3",
+      "title": "Дюна",
+      "authors": [
+        "Фрэнк Герберт"
+      ],
+      "stock": 0,
+      "preorderEnabled": true
+    },
+    "inStock": false
+  },
+  "unknown": {
+    "found": false,
+    "book": null,
+    "inStock": null
+  },
+  "invalid": {
+    "exitCode": 5,
+    "content": [
+      {
+        "type": "text",
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool check_inventory: Invalid UUID at bookId"
+      }
+    ],
+    "isError": true
+  },
+  "resource": {
+    "contents": [
+      {
+        "uri": "bookbox://catalog/books",
+        "mimeType": "application/json",
+        "text": "[{\"id\":\"3f2b6c1e-8a4d-4c7e-9b1a-2d5e8f7a6c01\",\"title\":\"Мастер и Маргарита\",\"authors\":[\"Михаил Булгаков\"],\"stock\":12,\"preorderEnabled\":false},{\"id\":\"4a3c7d2f-9b5e-4d8f-8c2b-3e6f907182b3\",\"title\":\"Дюна\",\"authors\":[\"Фрэнк Герберт\"],\"stock\":0,\"preorderEnabled\":true},{\"id\":\"a765d822-86ac-4371-a9cd-2dbd60eb3f8e\",\"title\":\"Белая гвардия\",\"authors\":[\"Михаил Булгаков\"],\"stock\":3,\"preorderEnabled\":false}]"
+      }
+    ]
+  },
+  "prompt": {
+    "messages": [
+      {
+        "role": "user",
+        "content": {
+          "type": "text",
+          "text": "Найди книгу в учебном каталоге BookBox.\nПередай строку \"Мастер и Маргарита\" как параметр query инструмента search_books.\nПроверь остаток инструментом check_inventory по UUID из выдачи.\nУкажи название, автора, остаток и разрешён ли предзаказ. Если совпадений нет, сообщи об этом."
+        }
+      }
+    ]
+  }
+}
