@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BookBox Mobile — каталог</title>
   <link rel="stylesheet" href="../fonts.css">
   <link rel="stylesheet" href="../tokens.css">
@@ -15,6 +16,8 @@
 <body class="theme-wire mobile" data-page="catalog">
 <!--ICONS-->
 <!--HEADER-MOBILE-->
+
+<h1 class="m-catalog-title">Каталог</h1>
 
 <div class="m-search">
   <svg class="icon"><use href="#i-search"/></svg>
@@ -33,7 +36,7 @@
   <span>248 книг</span>
   <span class="spacer"></span>
   <button class="m-btn"><svg class="icon" style="width:14px;height:14px"><use href="#i-sliders-horizontal"/></svg> Фильтры · 3</button>
-  <button class="m-btn"><svg class="icon" style="width:14px;height:14px"><use href="#i-arrow-up-down"/></svg></button>
+  <button class="m-btn" aria-label="Сортировка"><svg class="icon" style="width:14px;height:14px"><use href="#i-arrow-up-down"/></svg></button>
 </div>
 
 <div class="m-grid">
@@ -69,6 +72,9 @@
     <div class="book-price"><span class="price">19,90 <small>BYN</small></span></div>
     <div class="book-actions"><button class="btn">В корзину</button><button class="fav" aria-label="В избранное"><svg class="icon"><use href="#i-heart"/></svg></button></div>
   </article>
+  <div class="m-grid-more">
+    <!--CATALOG-MORE-->
+  </div>
 </div>
 
 <!--TABBAR-->

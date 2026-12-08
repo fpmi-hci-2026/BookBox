@@ -9,7 +9,11 @@
     "test:infra": "node --test infra/server/test/server.test.mjs",
     "test:config": "node scripts/lab4/validate-config.mjs",
     "build:docs": "node scripts/lab4/generate-swagger.mjs",
-    "check": "npm run test:infra && npm run test:config && npm run build:docs"
+    "check": "npm run test:infra && npm run test:config && npm run build:docs",
+    "test:styleguide": "node scripts/lab5/check-style-guide.mjs",
+    "test:links": "node scripts/lab5/check-links.mjs",
+    "test:html": "node scripts/lab5/check-html.mjs",
+    "test:lab5": "npm run test:styleguide && npm run test:links && npm run test:html"
   },
   "devDependencies": {
     "@stoplight/prism-cli": "^5.16.0",
