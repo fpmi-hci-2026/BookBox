@@ -1,0 +1,52 @@
+name: Lab 6 reports
+
+on:
+  push:
+    branches: [lab6]
+    paths:
+      - '.github/workflows/lab6-reports.yml'
+      - 'scripts/lab5/check-links.mjs'
+      - 'docs/**'
+
+permissions:
+  contents: read
+
+jobs:
+  reports:
+    name: Verify and upload lab 6 reports
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check report links
+        run: node scripts/lab5/check-links.mjs docs/lab6.md
+
+      - name: Check the four PDF files
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          expected = (
+              "bookbox-usability-test.pdf",
+              "bookbox-usability-results.pdf",
+              "bookbox-card-sorting-results.pdf",
+              "bookbox-expectations-results.pdf",
+          )
+          materials = Path("docs/lab6")
+          for filename in expected:
+              path = materials / filename
+              document = path.read_bytes()
+              if not document.startswith(b"%PDF-") or not document.rstrip().endswith(b"%%EOF"):
+                  raise SystemExit(f"Invalid PDF: {path}")
+          PY
+
+      - name: Upload report and PDFs
+        uses: actions/upload-artifact@v7
+        with:
+          name: bookbox-lab6-reports
+          path: |
+            docs/lab6.md
+            docs/lab6/*.pdf
+          if-no-files-found: error
