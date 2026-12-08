@@ -26,6 +26,15 @@ for (const ref of new Set(localRefs)) {
   try {
     await access(path.join(dir, ref));
   } catch {
+    // GitHub Pages publishes Markdown documentation at the corresponding .html URL.
+    if (path.extname(ref) === '.html') {
+      try {
+        await access(path.join(dir, ref.replace(/\.html$/, '.md')));
+        continue;
+      } catch {
+        // Report the requested URL when its Markdown source is missing.
+      }
+    }
     missingRefs.push(ref);
   }
 }

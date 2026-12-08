@@ -1,0 +1,14 @@
+{
+  "name": "bookbox-server-hello",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Hello World backend BookBox для проверки контейнерного окружения",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test"
+  }
+}

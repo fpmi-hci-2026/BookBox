@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: bookbox-server
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: ./infra/server
+    dockerfilePath: ./infra/server/Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_VERSION
+        value: 0.1.0
+
+  - type: web
+    name: bookbox-web
+    runtime: static
+    plan: free
+    staticPublishPath: ./infra/web
+    buildCommand: ""
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://bookbox-server.onrender.com/api/*
+      - type: rewrite
+        source: /health
+        destination: https://bookbox-server.onrender.com/health
