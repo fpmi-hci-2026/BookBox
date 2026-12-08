@@ -128,23 +128,79 @@
 2. Команда `npm run test:api:live` создаёт временную схему в тестовой БД, запускает Express и сравнивает реальные ответы с OpenAPI. Проверяются HTTP-статус, заголовки, тип содержимого, поля JSON и пустое тело у `204`. На PostgreSQL 17.12 проверили 35 ответов. Из них 17 успешных, с покрытием всех 15 операций, и 18 ожидаемых ошибок.
 3. После изменений повторно запустили все восемь тестов бэкенда. Отдельно выполнили команды `curl` из инструкции на свежей БД и получили заказ на 29,50 BYN и четыре предусмотренных ошибки. [Скрипт сверки](../scripts/lab7/check-api.mjs) · [Воспроизводимые запросы](lab7/api.md)
 
-## Демонстрация на защите
+## Проверка работы приложения
 
-После запуска сервера в терминале можно показать, что фильтр работает на данных PostgreSQL. На свежей базе команда выводит «1984» за 21,50 BYN, «Мастера и Маргариту» за 24,90 BYN и «Мёртвые души» за 30,00 BYN. Значение `total` равно `3`.
+### Запросы к серверу
+
+Ниже приведён вывод команд после запуска Express с чистой базой PostgreSQL 17.12 и загрузки учебного каталога. Первый запрос проверяет включительную границу цены 30 BYN. [Инструкция по запуску сервера](https://github.com/fpmi-hci-2026/BookBox-Server/blob/8df74241e5973134a6ec6bab934e68a97866459e/README.md)
 
 ```bash
-curl -fsS 'http://127.0.0.1:3000/v1/books?maxPrice=30&sort=price_asc' \
-  | jq '{items: [.items[] | {title, price}], total}'
+BASE_URL="${BASE_URL:-http://127.0.0.1:3000/v1}"
+curl -sS --write-out '%{stderr}HTTP %{http_code}\n' \
+  "$BASE_URL/books?maxPrice=30&sort=price_asc" \
+  | jq -c '{items: [.items[] | {title, price}], total}'
 ```
 
-| Шаг | Что выполнить | Что объяснить по результату |
-|---|---|---|
-| 1. Войти | Зарегистрировать покупателя и вызвать `POST /auth/login`. | Сервер вернул JWT. Этот токен используется для идентификации покупателя в следующих запросах. |
-| 2. Наполнить корзину | Отправить `PUT /me/cart/items/{bookId}` для одного экземпляра «1984». | Корзина показывает `totalQuantity: 1` и `subtotal: 21.5`. |
-| 3. Оформить заказ | Вызвать `POST /me/orders` с доставкой курьером и подарочной упаковкой. | Сервер вернул `201`, `pending_payment` и итог 29,50 BYN. Заказ можно открыть из истории, а корзина после оформления пуста. |
-| 4. Показать ошибку | Добавить «Дюну» и снова вызвать `POST /me/orders`. | В ответе `409` и `insufficient_stock`, в `unavailableItems` показан нулевой остаток. «Дюна» остаётся в корзине. |
+```text
+HTTP 200
+{"items":[{"title":"1984","price":21.5},{"title":"Мастер и Маргарита","price":24.9},{"title":"Мёртвые души","price":30}],"total":3}
+```
 
-Для полного прогона с регистрацией, получением JWT и проверкой ошибок команды собраны в одном месте. [Сценарий от каталога до заказа](lab7/api.md#от-каталога-до-заказа) · [Запросы с ошибками](lab7/api.md#ошибки)
+Чтобы повторить следующие проверки, выполните в той же оболочке успешный сценарий из инструкции API. Он регистрирует покупателя, получает `TOKEN`, заказывает книгу и сохраняет `ORDER_ID` и `ORDER_BODY`. [Команды от регистрации до заказа](lab7/api.md#от-каталога-до-заказа)
+
+Запрос деталей возвращает созданный заказ в статусе `pending_payment`. Итог 29,50 BYN складывается из цены книги, курьерской доставки и упаковки.
+
+```bash
+curl -sS --write-out '%{stderr}HTTP %{http_code}\n' \
+  "$BASE_URL/me/orders/$ORDER_ID" -H "Authorization: Bearer $TOKEN" \
+  | jq -c '{status,total,items:[.items[] | {title,quantity,unitPrice}]}'
+```
+
+```text
+HTTP 200
+{"status":"pending_payment","total":29.5,"items":[{"title":"1984","quantity":1,"unitPrice":21.5}]}
+```
+
+Попытка оформить «Дюну», которой нет в наличии, возвращает `409`. Следующий запрос показывает, что книга осталась в корзине.
+
+```bash
+DUNE='40000000-0000-4000-8000-000000000002'
+curl -fsS -X PUT "$BASE_URL/me/cart/items/$DUNE" \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  --data '{"quantity":1}' >/dev/null
+curl -sS --write-out '%{stderr}HTTP %{http_code}\n' \
+  "$BASE_URL/me/orders" -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' --data "$ORDER_BODY" \
+  | jq -c '{status,code,unavailableItems:[.unavailableItems[] | {title,requested,available}]}'
+curl -fsS "$BASE_URL/me/cart" -H "Authorization: Bearer $TOKEN" \
+  | jq -c '[.items[].book.title]'
+```
+
+```text
+HTTP 409
+{"status":409,"code":"insufficient_stock","unavailableItems":[{"title":"Дюна","requested":1,"available":0}]}
+["Дюна"]
+```
+
+### Сборка каркасов клиентов
+
+Из корня проекта после установки зависимостей в `BookBox-Web` и `BookBox-Mobile` выполнены две команды. Vite собрал стартовую веб-страницу, Expo экспортировал JavaScript для iOS и Android. Проверка каталогов с данными API относится к пункту 4.
+
+```bash
+npm --prefix BookBox-Web run build
+CI=1 EXPO_OFFLINE=1 EXPO_NO_TELEMETRY=1 npm --prefix BookBox-Mobile run build -- --max-workers 2
+```
+
+Фрагменты вывода обеих сборок.
+
+```text
+dist/index.html  0.25 kB │ gzip: 0.17 kB
+✓ built in 39ms
+
+iOS Bundled 1267ms index.js (477 modules)
+Android Bundled 2267ms index.js (577 modules)
+Exported: dist
+```
 
 ## Коммиты по выполненным этапам
 
