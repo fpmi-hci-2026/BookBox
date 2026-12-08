@@ -2,17 +2,21 @@
   "name": "bookbox",
   "private": true,
   "type": "module",
-  "description": "Документация и Mock-проверка API BookBox",
+  "description": "Документация и проверки API BookBox",
   "scripts": {
     "mock:api": "prism mock docs/lab4/openapi.yaml --port 4010",
     "test:api": "node scripts/lab4/run-mock-tests.mjs",
+    "test:api:live": "node scripts/lab7/check-api.mjs",
     "test:styleguide": "node scripts/lab5/check-style-guide.mjs",
     "test:links": "node scripts/lab5/check-links.mjs",
     "test:html": "node scripts/lab5/check-html.mjs",
     "test:lab5": "npm run test:styleguide && npm run test:links && npm run test:html"
   },
   "devDependencies": {
-    "@stoplight/prism-cli": "^5.16.0"
+    "@apidevtools/swagger-parser": "12.1.0",
+    "@stoplight/prism-cli": "^5.16.0",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
