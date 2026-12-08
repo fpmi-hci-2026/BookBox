@@ -41,7 +41,7 @@
 
 ## 3. GitHub Projects
 
-Предусмотрены четыре проекта: «Дизайн и проектирование приложений», «Разработка API и бизнес-логики», «Разработка веб-приложения», «Разработка мобильного приложения». Задачи B-01…B-45 из [плана](backend-plan.md) заводятся по шаблону [`.github/ISSUE_TEMPLATE/task.md`](../../.github/ISSUE_TEMPLATE/task.md).
+Предусмотрены четыре проекта: «Дизайн и проектирование приложений», «Разработка API и бизнес-логики», «Разработка веб-приложения», «Разработка мобильного приложения». Задачи B-01…B-45 из [плана](backend-plan.md) заводятся по шаблону [`.github/ISSUE_TEMPLATE/task.md`](https://github.com/fpmi-hci-2026/BookBox/blob/main/.github/ISSUE_TEMPLATE/task.md).
 
 Поля доски: `Status`, `Area`, `Sprint`, `Estimate`, `API-FR`, `UC`. Статусы: Backlog → Ready → In progress → Review → Done. Связь issue и pull request задаётся через `Closes #<number>`.
 
@@ -97,11 +97,11 @@ _Рисунок 1. Компоненты разработки, CI/CD и дост�
 
 Файлы:
 
-- [`docker-compose.yml`](../../docker-compose.yml) — основной стек.
-- [`infra/server/Dockerfile`](../../infra/server/Dockerfile) — backend на `node:22-alpine`, non-root пользователь, healthcheck.
-- [`infra/web/Dockerfile`](../../infra/web/Dockerfile) — Nginx со статической страницей.
-- [`infra/web/nginx.conf`](../../infra/web/nginx.conf) — раздача страницы и proxy `/api/`, `/health` к `server:3000`.
-- [`infra/sonarqube/docker-compose.yml`](../../infra/sonarqube/docker-compose.yml) — локальный SonarQube с PostgreSQL.
+- [`docker-compose.yml`](https://github.com/fpmi-hci-2026/BookBox/blob/main/docker-compose.yml) — основной стек.
+- [`infra/server/Dockerfile`](https://github.com/fpmi-hci-2026/BookBox/blob/main/infra/server/Dockerfile) — backend на `node:22-alpine`, non-root пользователь, healthcheck.
+- [`infra/web/Dockerfile`](https://github.com/fpmi-hci-2026/BookBox/blob/main/infra/web/Dockerfile) — Nginx со статической страницей.
+- [`infra/web/nginx.conf`](https://github.com/fpmi-hci-2026/BookBox/blob/main/infra/web/nginx.conf) — раздача страницы и proxy `/api/`, `/health` к `server:3000`.
+- [`infra/sonarqube/docker-compose.yml`](https://github.com/fpmi-hci-2026/BookBox/blob/main/infra/sonarqube/docker-compose.yml) — локальный SonarQube с PostgreSQL.
 
 | Сервис | Образ / сборка | Порт | Healthcheck | Зависимость |
 |---|---|---:|---|---|
@@ -129,7 +129,7 @@ docker compose down -v
 
 ### Backend
 
-[`infra/server/src/server.mjs`](../../infra/server/src/server.mjs) — HTTP-сервер без внешних зависимостей.
+[`infra/server/src/server.mjs`](https://github.com/fpmi-hci-2026/BookBox/blob/main/infra/server/src/server.mjs) — HTTP-сервер без внешних зависимостей.
 
 | Метод | Маршрут | Ответ |
 |---|---|---|
@@ -156,16 +156,17 @@ books: total=2 first=Мастер и Маргарита price=24.9 BYN
 
 ### Web
 
-[`infra/web/index.html`](../../infra/web/index.html) — страница «BookBox Web — Hello World» в палитре A. Nginx проксирует `/api/` и `/health` к backend, поэтому страница проверяет не только статику, но и связность контейнеров.
+[`infra/web/index.html`](https://github.com/fpmi-hci-2026/BookBox/blob/main/infra/web/index.html) — страница «BookBox Web — Hello World» в палитре A. Nginx проксирует `/api/` и `/health` к backend, поэтому страница проверяет не только статику, но и связность контейнеров.
 
 ## 10. CI/CD
 
-Workflow: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Запуск: push в `main`, `develop`, `lab4`, `lab5`, pull request и ручной `workflow_dispatch`.
+Workflow: [`.github/workflows/ci.yml`](https://github.com/fpmi-hci-2026/BookBox/blob/main/.github/workflows/ci.yml). Запуск: push в `main`, `develop`, `lab4`, `lab5`, pull request и ручной `workflow_dispatch`.
 
 | Job | Что делает | Результат |
 |---|---|---|
 | `contract` | `npm ci`, 44 Mock-проверки, `build:docs`, проверка манифеста | артефакт `swagger-dist` |
 | `infrastructure` | тесты сервера и YAML-конфигураций | отчёт `node:test` |
+| `reports` | проверка ЛР № 5 и сборка сайта из `docs/` | артефакт `bookbox-reports-1-5` с HTML-отчётами и приложениями |
 | `docker` | сборка двух образов, `docker compose config --quiet` | проверенная сборка |
 | `sonarqube` | покрытие и SonarQube Scan | quality gate при наличии `SONAR_TOKEN` |
 | `deploy` | POST в Render deploy hook | deploy только из `main` |
@@ -174,12 +175,12 @@ Workflow: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Запу
 
 - `concurrency` отменяет устаревшие прогоны той же ветки.
 - Секреты `SONAR_TOKEN`, `SONAR_HOST_URL`, `RENDER_DEPLOY_HOOK_URL` задаются в настройках репозитория.
-- Без секретов jobs `sonarqube` и `deploy` пропускаются, остальные проверки выполняются.
-- Branch protection требует зелёный `CI` перед merge.
+- При отсутствии секретов CI пропускает анализ SonarQube и вызов Render. Тесты, сборка документации и проверка Docker выполняются.
+- GitHub Pages автоматически публикует `/docs` из ветки `main`. Артефакт CI сохраняет ту же структуру сайта вместе с приложениями к отчётам.
 
 ## 11. Генерация Swagger при сборке
 
-Скрипт [`scripts/lab4/generate-swagger.mjs`](../../scripts/lab4/generate-swagger.mjs):
+Скрипт [`scripts/lab4/generate-swagger.mjs`](https://github.com/fpmi-hci-2026/BookBox/blob/main/scripts/lab4/generate-swagger.mjs):
 
 1. Проверяет версию OpenAPI 3.0.3, наличие `info.title` и `paths`.
 2. Считает маршруты, операции и схемы.
@@ -208,13 +209,13 @@ sonar-scanner \
   -Dsonar.token=<token>
 ```
 
-Конфигурация: [`sonar-project.properties`](../../sonar-project.properties). Анализируются `infra/server/src` и `scripts`, тесты — `infra/server/test`; `node_modules`, `docs`, `mockups` исключены. В CI используется `SonarSource/sonarqube-scan-action` и секреты `SONAR_TOKEN`/`SONAR_HOST_URL`. Для облачной версии достаточно заменить `SONAR_HOST_URL` на `https://sonarcloud.io` и указать organization/project key.
+Конфигурация: [`sonar-project.properties`](https://github.com/fpmi-hci-2026/BookBox/blob/main/sonar-project.properties). Анализируются `infra/server/src` и `scripts`, тесты — `infra/server/test`; `node_modules`, `docs`, `mockups` исключены. В CI используется `SonarSource/sonarqube-scan-action` и секреты `SONAR_TOKEN`/`SONAR_HOST_URL`. Для облачной версии достаточно заменить `SONAR_HOST_URL` на `https://sonarcloud.io` и указать organization/project key.
 
 Локальный SonarQube и облачный quality gate не запускались: нет Docker и токена. Конфигурация и шаг CI подготовлены.
 
 ## 13. Развёртывание в Render
 
-Манифест: [`render.yaml`](../../render.yaml).
+Манифест: [`render.yaml`](https://github.com/fpmi-hci-2026/BookBox/blob/main/render.yaml).
 
 | Сервис | Тип | Источник | Проверка |
 |---|---|---|---|
@@ -271,4 +272,4 @@ sonar-scanner \
 - [GitHub Actions documentation](https://docs.github.com/actions)
 - [Render Blueprint specification](https://render.com/docs/blueprint-spec)
 - [SonarQube documentation](https://docs.sonarsource.com/sonarqube/latest/)
-- [Методические указания к ЛР4](../../labs/ПЧМИ%20ЛабРабота4%202026-2027.pdf)
+- Методические указания к ЛР4, БГУ, 2026–2027

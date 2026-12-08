@@ -275,7 +275,7 @@ curl "http://127.0.0.1:4010/analytics/sales/export?from=2026-11-01&to=2026-11-30
 - [Маршруты и коды ответов](routes.md)
 - [Протокол проверки](mock-test-results.json)
 - [Протокол демонстрации в Bruno](bruno-results.json)
-- [Скрипт проверки](../../scripts/lab4/run-mock-tests.mjs)
+- [Скрипт проверки](https://github.com/fpmi-hci-2026/BookBox/blob/main/scripts/lab4/run-mock-tests.mjs)
 - [SwaggerHub: создание API](https://support.smartbear.com/swaggerhub/docs/en/manage-apis/creating-a-new-api.html)
 - [SwaggerHub: Auto Mocking](https://support.smartbear.com/swaggerhub/docs/en/integrations/api-auto-mocking.html)
 - [Bruno: Mock Servers](https://docs.usebruno.com/mock-server/overview)

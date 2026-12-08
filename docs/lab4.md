@@ -113,7 +113,7 @@ Mock-сервер проверяет форму контракта, но не з
 
 Входные и выходные схемы инструментов формируются из Zod. В схеме `inStock` логическое значение и `null` описаны отдельными ветками `anyOf`. Строгая проверка схем в MCP Inspector 2.13.0 прошла с нулём ошибок и предупреждений.
 
-Доступны [инструкция запуска и примеры](lab4/mcp/README.md), [протокол Inspector](lab4/mcp/inspector-results.json), [код сервера](https://github.com/fpmi-hci-2026/BookBox/blob/lab4/scripts/lab4/mcp/server.mjs), [учебный каталог](https://github.com/fpmi-hci-2026/BookBox/blob/lab4/scripts/lab4/mcp/catalog.json) и [страница GitHub Wiki](https://github.com/fpmi-hci-2026/BookBox/wiki/MCP-сервер-BookBox).
+Доступны [инструкция запуска и примеры](lab4/mcp/README.md), [протокол Inspector](lab4/mcp/inspector-results.json), [код сервера](https://github.com/fpmi-hci-2026/BookBox/blob/main/scripts/lab4/mcp/server.mjs), [учебный каталог](https://github.com/fpmi-hci-2026/BookBox/blob/main/scripts/lab4/mcp/catalog.json) и [страница GitHub Wiki](https://github.com/fpmi-hci-2026/BookBox/wiki/MCP-сервер-BookBox).
 
 ## 6. Инфраструктура и CI/CD
 
@@ -162,7 +162,7 @@ curl http://127.0.0.1:3000/health
 
 ## Источники
 
-- [Методические указания к лабораторной работе №4](../labs/ПЧМИ%20ЛабРабота4%202026-2027.pdf)
+- Методические указания к лабораторной работе №4, БГУ, 2026–2027
 - [Лабораторная работа №3](lab3.md)
 - [CRUD-модель GetAnalyst для каталога товаров](https://getanalyst.ru/database/CRUD-2)
 - [Проектирование REST API на примере интернет-магазина](https://babok-school.ru/blog/how-to-design-rest-api-i-shop-example/)

@@ -375,10 +375,10 @@ _Рисунок 34. Диаграмма развёртывания BookBox. [Ис
 
 ### 8.4. Материалы
 
-- [Полный текст SRS](lab3/task8/srs.md)
+- [Полный текст SRS](lab3/task8/specification.md)
 - [Диаграмма вариантов использования](images/lab3/use-cases.svg)
 - [ERD](images/lab3/task4/erd.svg)
-- [C4 диаграммы](images/lab3/task7/)
+- [C4 диаграммы](lab3/task7/c4-model.md)
 
 ## Материалы для изучения
 
