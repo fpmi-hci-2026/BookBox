@@ -209,7 +209,7 @@
 
 ## Источники
 
-- [Методические указания к ЛР4](../../labs/ПЧМИ%20ЛабРабота4%202026-2027.pdf)
+- Методические указания к ЛР4, БГУ, 2026–2027
 - [Проектирование REST API на примере интернет-магазина](https://getanalyst.ru/education/restapi)
 - [Пример проектирования REST API библиотеки](https://getanalyst.ru/)
 - [Swagger Petstore OpenAPI 3.0](https://petstore3.swagger.io/)

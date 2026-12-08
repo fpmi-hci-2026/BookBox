@@ -51,6 +51,35 @@ jobs:
       - name: Проверка YAML-конфигураций
         run: npm run test:config
 
+  reports:
+    name: Lab reports 1–5 and GitHub Pages build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Проверка материалов ЛР № 5
+        run: npm run test:lab5
+      - name: Сборка GitHub Pages
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+      - name: Проверка опубликованной структуры
+        run: |
+          for page in index lab{1..5} lab5/style-guide lab5/style-guide-{web,mobile}; do
+            if [[ ! -s "_site/$page.html" ]]; then
+              echo "::error file=docs/$page.md::В сборке отсутствует $page.html"
+              exit 1
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bookbox-reports-1-5
+          path: _site/
+          if-no-files-found: error
+          retention-days: 14
+
   docker:
     name: Docker build and compose validation
     runs-on: ubuntu-latest
@@ -81,17 +110,30 @@ jobs:
     name: SonarQube quality gate
     runs-on: ubuntu-latest
     needs: [contract, infrastructure]
-    if: ${{ secrets.SONAR_TOKEN != '' }}
     steps:
+      - name: Проверка настройки SonarQube
+        id: sonar
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [[ -n "$SONAR_TOKEN" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "SonarQube пропущен: секрет SONAR_TOKEN не настроен."
+          fi
       - uses: actions/checkout@v4
+        if: steps.sonar.outputs.enabled == 'true'
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v4
+        if: steps.sonar.outputs.enabled == 'true'
         with:
           node-version: 22
       - name: Unit tests with coverage
+        if: steps.sonar.outputs.enabled == 'true'
         run: node --test --experimental-test-coverage infra/server/test/server.test.mjs
       - name: SonarQube Scan
+        if: steps.sonar.outputs.enabled == 'true'
         uses: SonarSource/sonarqube-scan-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -101,9 +143,14 @@ jobs:
     name: Deploy backend to Render
     runs-on: ubuntu-latest
     needs: [docker]
-    if: ${{ github.ref == 'refs/heads/main' && secrets.RENDER_DEPLOY_HOOK_URL != '' }}
+    if: github.ref == 'refs/heads/main'
     steps:
       - name: Trigger Render deploy hook
-        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
         env:
           RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [[ -z "$RENDER_DEPLOY_HOOK_URL" ]]; then
+            echo "Развёртывание в Render пропущено: deploy hook не настроен."
+            exit 0
+          fi
+          curl --fail --silent --show-error --output /dev/null --request POST "$RENDER_DEPLOY_HOOK_URL"
