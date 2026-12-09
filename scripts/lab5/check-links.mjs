@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Проверка внутренних markdown-ссылок и якорей в документации ЛР5.
+ * Проверка внутренних markdown-ссылок и якорей. По умолчанию проверяет документацию ЛР5.
  */
 
 import { access, readFile } from 'node:fs/promises';
@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const files = [
+const lab5Files = [
   'docs/lab5.md',
   'docs/index.md',
   'docs/README.md',
@@ -16,6 +16,8 @@ const files = [
   'docs/lab5/style-guide-web.md',
   'docs/lab5/style-guide-mobile.md',
 ];
+const requestedFiles = process.argv.slice(2);
+const files = requestedFiles.length ? requestedFiles : lab5Files;
 
 /** GitHub-якорь: нижний регистр, пунктуация удаляется, пробелы становятся дефисами. */
 function slug(text) {
