@@ -19,7 +19,6 @@ BookBox — это онлайн-магазин книг, предоставля�
 - [ЛР4: MCP-сервер BookBox](lab4/mcp/README.md)
 - [ЛР5: руководство по стилям](lab5/style-guide.md) · [визуальная страница](lab5/style-guide.html) · [токены](lab5/tokens.json)
 - [ЛР5: руководство для веба](lab5/style-guide-web.md) · [для мобильного](lab5/style-guide-mobile.md)
-- [ЛР6: GOMS-анализ форм веба](lab6/goms-web.md) · [TLM-анализ форм мобильной версии](lab6/tlm-mobile.md)
 - [Отчёт по лабораторной работе №4](lab4.md)
 - [Презентация проекта](presentation.md)
 
