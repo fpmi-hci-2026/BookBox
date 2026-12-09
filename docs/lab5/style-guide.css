@@ -5,7 +5,7 @@
   color: var(--ink);
   background:
     radial-gradient(circle at 8% 0%, #fdf8ee 0, transparent 32rem),
-    linear-gradient(180deg, #fff 0, #fff 40rem, var(--paper) 40rem);
+    linear-gradient(180deg, #fff 0, #fff 36rem, var(--paper) 52rem);
   font: 15px/1.5 var(--font-ui);
   -webkit-font-smoothing: antialiased;
 }
