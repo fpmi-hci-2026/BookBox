@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
+  <title>Формы ЛР № 6 · BookBox</title>
+  <link rel="stylesheet" href="../lab5/fonts.css">
+  <link rel="stylesheet" href="../lab5/tokens.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.5 var(--font-ui); }
+    main { max-width: 1160px; margin: auto; padding: 32px 20px 56px; }
+    h1, h2 { font-family: var(--font-display); line-height: 1.15; }
+    h1 { margin: 22px 0 8px; font-size: clamp(2.2rem, 6vw, 3.6rem); }
+    h2 { margin: 0 0 16px; font-size: 1.85rem; }
+    h3 { margin: 0 0 14px; font-size: 1.05rem; }
+    p { margin: 0 0 12px; }
+    a { color: var(--deep-dark); text-underline-offset: 3px; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 20px 0 30px; }
+    section { border-top: 1px solid var(--line); padding: 26px 0; }
+    .forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 16px; }
+    .panel { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px; min-width: 0; }
+    form, .fields { display: grid; gap: 12px; }
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(104px, .58fr); gap: 12px; align-items: start; }
+    aside { padding: 12px; border-radius: var(--radius); background: var(--paper); }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .compact { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+    .compact > label { flex: 1 1 90px; }
+    label { display: grid; gap: 4px; font-size: .875rem; font-weight: 650; }
+    input, select, button, summary { font: inherit; }
+    input:not([type="checkbox"], [type="radio"]), select {
+      width: 100%; min-height: 44px; padding: 8px; color: var(--ink); background: var(--white);
+      border: 1px solid var(--muted); border-radius: var(--radius-sm);
+    }
+    input[type="checkbox"], input[type="radio"] { accent-color: var(--deep); margin: 0; }
+    fieldset { display: grid; gap: 5px; padding: 0; margin: 0; border: 0; min-width: 0; }
+    legend { margin-bottom: 4px; font-size: .875rem; font-weight: 700; }
+    fieldset label { display: flex; align-items: center; gap: 7px; }
+    .segments { display: flex; flex-wrap: wrap; gap: 6px; }
+    .segments label { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; }
+    button, summary {
+      min-height: 44px; padding: 8px 12px; border: 1px solid var(--deep); border-radius: var(--radius-sm);
+      color: var(--white); background: var(--deep); cursor: pointer; font-weight: 700;
+    }
+    button:hover, summary:hover { background: var(--deep-dark); }
+    summary { display: list-item; width: fit-content; }
+    details[open] summary { margin-bottom: 12px; }
+    aside button { width: 100%; }
+    :focus-visible { outline: 3px solid var(--deep-dark); outline-offset: 3px; }
+    .hint { color: var(--muted); font-size: .875rem; }
+    [role="status"] { margin: 0; color: var(--deep-dark); font-size: .875rem; }
+    .mobile .panel { max-width: 390px; width: 100%; }
+    .mobile .forms { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); align-items: start; }
+    @media (max-width: 480px) { .split { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="../lab6.html#5-количественная-оценка-форм">← К отчёту ЛР № 6</a>
+    <h1>Формы BookBox</h1>
+    <p>Демонстрация форм из расчётов GOMS и TLM. Поля можно заполнить учебными данными, а результат действия отображается прямо на странице.</p>
+    <nav aria-label="Демонстрационные формы">
+      <a href="#web-search">Поиск с фильтрами</a>
+      <a href="#checkout">Адрес и оплата</a>
+      <a href="#promo">Промокод</a>
+      <a href="#mobile">Мобильные формы</a>
+    </nav>
+
+    <section id="web-search" aria-labelledby="web-search-title">
+      <h2 id="web-search-title">Поиск с фильтрами · GOMS</h2>
+      <div class="forms">
+        <article class="panel">
+          <h3>A. Боковая панель</h3>
+          <div class="split">
+            <form aria-label="Фильтры в боковой панели" data-prices>
+              <div class="pair">
+                <label>Цена от <input type="number" name="min" min="0" placeholder="10" required></label>
+                <label>Цена до <input type="number" name="max" min="0" placeholder="30" required></label>
+              </div>
+              <fieldset><legend>Раздел</legend>
+                <label><input type="checkbox"> Художественная</label>
+                <label><input type="checkbox"> Детская</label>
+              </fieldset>
+              <fieldset><legend>Автор</legend>
+                <label><input type="checkbox"> Булгаков</label>
+                <label><input type="checkbox"> Достоевский</label>
+              </fieldset>
+              <button type="submit">Применить</button>
+              <p role="status"></p>
+            </form>
+            <aside>Результаты поиска</aside>
+          </div>
+        </article>
+        <article class="panel">
+          <h3>B. Компактная строка</h3>
+          <form aria-label="Фильтры одной строкой" data-prices>
+            <div class="compact">
+              <label>Цена от <input type="number" name="min" min="0" placeholder="10" required></label>
+              <label>Цена до <input type="number" name="max" min="0" placeholder="30" required></label>
+              <label>Раздел
+                <select><option>Все</option><option>Художественная</option><option>Детская</option></select>
+              </label>
+              <label>Автор
+                <select><option>Все</option><option>Булгаков</option><option>Достоевский</option></select>
+              </label>
+              <button type="submit">Применить</button>
+            </div>
+            <aside>Результаты поиска</aside>
+            <p role="status"></p>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section id="checkout" aria-labelledby="checkout-title">
+      <h2 id="checkout-title">Адрес и оплата · GOMS</h2>
+      <div class="forms">
+        <article class="panel">
+          <h3>A. Две колонки и сводка заказа</h3>
+          <form aria-label="Оформление в две колонки" class="split" data-message="Данные заказа приняты для демонстрации.">
+            <div class="fields">
+              <div class="pair">
+                <label>Имя и фамилия <input placeholder="Анна Ковалёва" required></label>
+                <label>Телефон <input type="tel" placeholder="+375 29 000-00-00" required></label>
+                <label>Город <input placeholder="Минск" required></label>
+                <label>Индекс <input inputmode="numeric" placeholder="220000" required></label>
+                <label>Улица <input placeholder="Кальварийская" required></label>
+                <label>Дом, квартира <input placeholder="12, кв. 45" required></label>
+              </div>
+              <fieldset><legend>Доставка</legend>
+                <label><input type="radio" name="delivery" checked> Курьер</label>
+                <label><input type="radio" name="delivery"> Самовывоз</label>
+              </fieldset>
+              <fieldset><legend>Оплата</legend>
+                <label><input type="radio" name="payment" checked> Картой онлайн</label>
+                <label><input type="radio" name="payment"> При получении</label>
+              </fieldset>
+            </div>
+            <aside>
+              <p><strong>Сумма заказа</strong><br>24,90 BYN</p>
+              <button type="submit">Перейти к оплате</button>
+              <p role="status"></p>
+            </aside>
+          </form>
+        </article>
+        <article class="panel">
+          <h3>B. Одна колонка и адрес одной строкой</h3>
+          <form aria-label="Оформление в одну колонку" data-message="Данные заказа приняты для демонстрации.">
+            <label>Имя и фамилия <input placeholder="Анна Ковалёва" required></label>
+            <label>Телефон <input type="tel" placeholder="+375 29 000-00-00" required></label>
+            <label>Город <input placeholder="Минск" required></label>
+            <label>Индекс <input inputmode="numeric" placeholder="220000" required></label>
+            <label>Адрес <input placeholder="Кальварийская, 12, кв. 45" required></label>
+            <fieldset><legend>Доставка</legend><div class="segments">
+              <label><input type="radio" name="delivery" checked> Курьер</label>
+              <label><input type="radio" name="delivery"> Самовывоз</label>
+            </div></fieldset>
+            <fieldset><legend>Оплата</legend><div class="segments">
+              <label><input type="radio" name="payment" checked> Картой онлайн</label>
+              <label><input type="radio" name="payment"> При получении</label>
+            </div></fieldset>
+            <button type="submit">Перейти к оплате</button>
+            <p role="status"></p>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section id="promo" aria-labelledby="promo-title">
+      <h2 id="promo-title">Промокод в корзине · GOMS</h2>
+      <div class="forms">
+        <article class="panel">
+          <h3>A. Поле и кнопка</h3>
+          <form aria-label="Промокод с кнопкой" data-message="Учебный промокод принят.">
+            <div class="compact">
+              <label>Промокод <input placeholder="BOOKBOX6" minlength="8" maxlength="8" required></label>
+              <button type="submit">Применить</button>
+            </div>
+            <p role="status"></p>
+          </form>
+        </article>
+        <article class="panel">
+          <h3>B. Отправка по Enter</h3>
+          <form aria-label="Промокод по Enter" data-message="Учебный промокод принят.">
+            <label>Промокод <input placeholder="BOOKBOX6" minlength="8" maxlength="8" required></label>
+            <p class="hint">Введите восемь символов и нажмите Enter.</p>
+            <p role="status"></p>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section id="mobile" class="mobile" aria-labelledby="mobile-title">
+      <h2 id="mobile-title">Мобильные формы · TLM</h2>
+      <div class="forms">
+        <article class="panel">
+          <h3>Поиск книги</h3>
+          <form aria-label="Мобильный поиск" data-message="Мастер и Маргарита · Михаил Булгаков · 24,90 BYN">
+            <label>Название книги <input type="search" placeholder="Мастер и Маргарита" id="book-query"></label>
+            <button type="submit" id="book-suggestion" hidden>Мастер и Маргарита</button>
+            <p role="status"></p>
+          </form>
+        </article>
+        <article class="panel">
+          <h3>Панель фильтров</h3>
+          <form aria-label="Мобильные фильтры" data-prices>
+            <details>
+              <summary>Фильтры</summary>
+              <div class="fields">
+                <fieldset><legend>Раздел и жанр</legend>
+                  <label><input type="checkbox"> Художественная</label>
+                  <label><input type="checkbox"> Классика</label>
+                </fieldset>
+                <div class="pair">
+                  <label>Цена от <input type="number" name="min" min="0" placeholder="10" required></label>
+                  <label>Цена до <input type="number" name="max" min="0" placeholder="30" required></label>
+                </div>
+                <button type="submit">Показать 48 книг</button>
+              </div>
+            </details>
+            <p role="status"></p>
+          </form>
+        </article>
+        <article class="panel">
+          <h3>Вход</h3>
+          <form aria-label="Учебный вход" autocomplete="off" data-message="Демонстрационный вход выполнен. Следующий экран — каталог.">
+            <label>E-mail <input type="email" placeholder="demo@example.com" required></label>
+            <label>Учебный пароль <input type="password" placeholder="8 символов" autocomplete="new-password" minlength="8" required></label>
+            <button type="submit">Войти</button>
+            <p role="status"></p>
+          </form>
+        </article>
+      </div>
+    </section>
+  </main>
+  <script>
+    document.querySelectorAll('form[data-prices], form[data-message]').forEach((form) => {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const status = form.querySelector('[role="status"]');
+        if (form.dataset.message) {
+          status.textContent = form.dataset.message;
+          return;
+        }
+        const data = new FormData(form);
+        const minimum = Number(data.get('min'));
+        const maximum = Number(data.get('max'));
+        if (minimum > maximum) {
+          status.textContent = 'Начальная цена должна быть не выше конечной.';
+          return;
+        }
+        const panel = form.querySelector('details');
+        if (panel) panel.open = false;
+        const result = 'Цена от ' + minimum + ' до ' + maximum + ' BYN';
+        status.textContent = panel ? result + ' · 48 книг в демонстрационной выдаче.' : 'Фильтры применены. ' + result + '.';
+      });
+    });
+
+    const query = document.querySelector('#book-query');
+    const suggestion = document.querySelector('#book-suggestion');
+    query.addEventListener('input', () => {
+      const term = query.value.trim().toLowerCase();
+      suggestion.hidden = !term || !suggestion.textContent.trim().toLowerCase().startsWith(term);
+      query.form.querySelector('[role="status"]').textContent = '';
+    });
+  </script>
+</body>
+</html>
