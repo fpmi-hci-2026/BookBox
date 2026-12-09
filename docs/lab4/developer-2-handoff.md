@@ -1,8 +1,8 @@
-# Передача заданий 3–4 второму разработчику
+# Передача заданий 3–4 Тимофею
 
 **Статус:** задания 3–4 выполнены 25 ноября 2026 года. Документ сохранён как исходная постановка; результаты — [маршруты](routes.md), [OpenAPI](openapi.yaml), [Mock-проверка](mock-testing.md).
 
-**Владелец:** второй разработчик.
+**Владелец:** Тимофей.
 
 **Входные материалы:** [`requirements.md`](requirements.md), [`logical-model.md`](logical-model.md), [`physical-model.puml`](physical-model.puml), [`schema.sql`](schema.sql), [`docs/lab3/task4/specification.md`](../lab3/task4/specification.md).
 

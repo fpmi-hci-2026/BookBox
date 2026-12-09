@@ -9,7 +9,8 @@
     "test:styleguide": "node scripts/lab5/check-style-guide.mjs",
     "test:links": "node scripts/lab5/check-links.mjs",
     "test:html": "node scripts/lab5/check-html.mjs",
-    "test:lab5": "npm run test:styleguide && npm run test:links && npm run test:html"
+    "test:lab5": "npm run test:styleguide && npm run test:links && npm run test:html",
+    "test:lab6": "node scripts/lab5/check-links.mjs docs/lab6.md docs/lab6/goms-web.md docs/lab6/tlm-mobile.md docs/index.md docs/README.md"
   },
   "devDependencies": {
     "@stoplight/prism-cli": "^5.16.0"
