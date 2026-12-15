@@ -179,6 +179,16 @@ node --env-file=BookBox-Server/.env scripts/lab4/mcp/server.mjs
 | Неизвестный и неверный UUID | Для корректного неизвестного UUID — `found: false`, `book: null`, `inStock: null`. Неверный UUID отклонён с `isError: true` и ошибкой валидации `-32602`. |
 | Ресурс и промпт | `bookbox://catalog/books` вернул пять книг. `find_available_book` вернул инструкции для поиска по запросу «Булгаков» и последующей проверки по UUID. |
 
+Ниже показана ручная проверка в Inspector. Сначала в `search_books` введён запрос «Булгаков» и включён фильтр наличия. Результат содержит UUID, цену и остаток книги. Этот UUID передан в `check_inventory`, который подтвердил наличие 12 экземпляров.
+
+| Поиск — параметры | Поиск — результат |
+|---|---|
+| [![Параметры search_books в Inspector](lab8/images/mcp-search-input.png)](lab8/images/mcp-search-input.png) | [![Результат search_books в Inspector](lab8/images/mcp-search-result.png)](lab8/images/mcp-search-result.png) |
+
+| Проверка наличия — UUID | Проверка наличия — результат |
+|---|---|
+| [![UUID книги в check_inventory](lab8/images/mcp-inventory-input.png)](lab8/images/mcp-inventory-input.png) | [![Результат check_inventory](lab8/images/mcp-inventory-result.png)](lab8/images/mcp-inventory-result.png) |
+
 ### Шаг 4. Подключение ИИ-агента и демонстрация
 
 Для демонстрации подключили MCP-сервер к Codex CLI через `stdio`. Агент самостоятельно вызвал два MCP-инструмента и получил данные из PostgreSQL. Его запрос:
@@ -204,6 +214,12 @@ node --env-file=BookBox-Server/.env scripts/lab4/mcp/server.mjs
 ```
 
 MCP вернул `found: true`, карточку той же книги с ценой `24.9`, остатком `12` и `inStock: true`. Агент ответил таблицей с названием «Мастер и Маргарита», автором Михаилом Булгаковым, ценой 24,90, остатком 12 штук и недоступным предзаказом. В ответе агент отметил, что валюта не указана в самом ответе инструмента. По контракту BookBox цена задаётся в BYN. [Полная запись вызовов MCP и ответа агента](lab8/mcp-agent-result.json) · [Формат обмена BookBox](lab7/task.md#хранение-данных-и-формат-обмена)
+
+Изображения ниже сформированы из сохранённого вывода Codex CLI. На первом показаны запрос агенту, параметры обоих вызовов и ответы MCP. На втором — итоговый ответ агента.
+
+![Запрос Codex CLI и результаты вызовов MCP](lab8/images/mcp-codex-1.png)
+
+![Итоговый ответ Codex CLI](lab8/images/mcp-codex-2.png)
 
 #### Как повторить демонстрацию
 
