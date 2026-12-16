@@ -50,12 +50,18 @@ jobs:
       - name: Check the mock API contract
         run: npm run test:api
 
-      - name: Check lab reports and links
+      - name: Check lab 5 materials
+        run: npm run test:lab5
+
+      - name: Check lab 7 report links
+        run: node scripts/lab5/check-links.mjs docs/lab7.md
+
+      - name: Check lab 8 report links
         run: |
-          npm run test:lab5
-          node scripts/lab5/check-links.mjs docs/lab7.md
           if [ -f docs/lab8.md ]; then
             node scripts/lab5/check-links.mjs docs/lab8.md
+          else
+            echo "The lab 8 report is not present in this branch."
           fi
 
   api-live:
