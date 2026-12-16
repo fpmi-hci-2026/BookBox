@@ -15,7 +15,7 @@
 | 3. Реализация и документация API | Выполнено | [15 операций сверены с OpenAPI](#3-реализация-и-документация-api). Подготовлены примеры запросов и ошибок. |
 | 4. Первая веб-страница и первый мобильный экран | Выполнено | [Веб-каталог и мобильный каталог](#4-первая-веб-страница-и-первый-мобильный-экран) подключены к API и проверены в Chrome и на iPhone Simulator. |
 | 5. GitHub Actions | Выполнено | В трёх репозиториях работают CodeQL, автоматические тесты и сборка после их успешного прохождения. Прогоны: [сервер](https://github.com/fpmi-hci-2026/BookBox-Server/actions/runs/49763437239), [веб](https://github.com/fpmi-hci-2026/BookBox-Web/actions/runs/49763445076), [мобильное приложение](https://github.com/fpmi-hci-2026/BookBox-Mobile/actions/runs/49763452490). |
-| 6. Локальный и облачный запуск | Выполнено | [Docker Compose](lab7/deploy.md) поднимает PostgreSQL, API и веб, а workflow проверяет стек запросами. Подготовлены Render Blueprint и деплой-хук. |
+| 6. Локальный и облачный запуск | Выполнено | [Docker Compose](lab7/deploy.md) поднимает PostgreSQL, API и веб, а workflow проверяет стек запросами. API и каталог опубликованы в Render: [API](https://bookbox-server-c7u8.onrender.com/health) и [веб](https://bookbox-web.onrender.com); deploy hook подключён секретом. |
 | 7. Итоговый отчёт | Выполнено | Результаты реализации, проверки, вклад участников и ссылки на коммиты собраны ниже. |
 
 ## 1. ТЗ, распределение задач и старт разработки
@@ -367,7 +367,21 @@ TEST_DATABASE_URL=postgresql://bookbox:local-bookbox@127.0.0.1:5432/bookbox_test
 
 Для Render подготовлен [`render.yaml`](../render.yaml): база PostgreSQL, API в Docker и статический веб-каталог. Сервер получает `DATABASE_URL` из базы, `JWT_SECRET` генерируется Render, миграции и учебные данные включаются переменными `RUN_MIGRATIONS` и `RUN_SEED`. Веб собирается с `VITE_API_URL`, а API разрешает его источник через `CORS_ORIGINS`.
 
-Порядок публикации и проверки описан в [инструкции](lab7/deploy.md#публикация-в-render). После создания Blueprint deploy hook добавляется секретом `RENDER_DEPLOY_HOOK_URL`, и workflow запускает публикацию при каждом push. Ограничения бесплатного тарифа — холодный старт и срок жизни базы — перечислены в той же инструкции.
+Сервисы опубликованы в Render: API — `https://bookbox-server-c7u8.onrender.com`, веб-каталог — `https://bookbox-web.onrender.com`. Имя `bookbox-server` было занято прежним сервисом hello-world из ЛР № 4, поэтому Render добавил суффикс `-c7u8`; в переменных веба указан фактический адрес `VITE_API_URL=https://bookbox-server-c7u8.onrender.com/v1`, а в `CORS_ORIGINS` API — `https://bookbox-web.onrender.com`.
+
+```bash
+curl --fail --silent https://bookbox-server-c7u8.onrender.com/health
+curl --fail --silent 'https://bookbox-server-c7u8.onrender.com/v1/books?maxPrice=30&sort=price_asc'
+```
+
+```text
+{"status":"ok"}
+{"total":3,"titles":["1984","Мастер и Маргарита","Мёртвые души"]}
+```
+
+Проверка опубликованного каталога подтвердила сценарий: страница `https://bookbox-web.onrender.com` загрузила из облачного API пять книг, а фильтр «До 30 BYN» оставил три — «1984», «Мастер и Маргарита» и «Мёртвые души». Запрос с разрешённого источника получает `Access-Control-Allow-Origin: https://bookbox-web.onrender.com`, посторонний источник заголовков доступа не получает. Скриншот страницы: [каталог на Render](lab7/images/web-cloud-catalog.png).
+
+Deploy hook API добавлен секретом `RENDER_DEPLOY_HOOK_URL` в GitHub Actions основного репозитория, поэтому каждый push в `lab7` или `lab8` запускает job `Deploy the API to Render` и публикует новую версию после успешных проверок. Инструкция и ограничения бесплатного тарифа — в [руководстве по контейнерам](lab7/deploy.md#публикация-в-render).
 
 ## 7. Итоговый отчёт
 

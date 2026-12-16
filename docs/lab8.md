@@ -318,7 +318,7 @@ args = ["--env-file=/absolute/path/to/BookBox/BookBox-Server/.env", "/absolute/p
 | CORS | Preflight с разрешённого источника возвращает `204` и нужные заголовки, посторонний источник остаётся без `Access-Control-Allow-Origin`. |
 | MCP и REST | MCP-сервер и REST API читают одну базу PostgreSQL, поэтому UUID, авторы, цена и остаток совпадают. |
 
-Сверка живых ответов и тесты сервера входят в workflow `Lab 7–8 CI` и workflow `CI` репозитория `BookBox-Server`. OpenAPI не менялся по составу операций; после публикации в Render в список серверов добавлен облачный адрес. Примеры запросов остаются в [документации API](lab7/api.md), а инструкция запуска — в [руководстве по контейнерам](lab7/deploy.md).
+Сверка живых ответов и тесты сервера входят в workflow `Lab 7–8 CI` и workflow `CI` репозитория `BookBox-Server`. OpenAPI не менялся по составу операций; после публикации в Render в список серверов добавлен облачный адрес `https://bookbox-server-c7u8.onrender.com/v1`. Примеры запросов остаются в [документации API](lab7/api.md), а инструкция запуска — в [руководстве по контейнерам](lab7/deploy.md).
 
 ## Задание 5. Итоговый отчёт и демонстрация
 
@@ -338,8 +338,11 @@ args = ["--env-file=/absolute/path/to/BookBox/BookBox-Server/.env", "/absolute/p
 | CI мобильного приложения | [49764878278](https://github.com/fpmi-hci-2026/BookBox-Mobile/actions/runs/49764878278) |
 | Полный стек и деплой | [49765570061](https://github.com/fpmi-hci-2026/BookBox/actions/runs/49765570061) |
 | Артефакты | `bookbox-web-dist`, `bookbox-mobile-dist`, Docker-образы `bookbox-server:ci` и `bookbox-web:ci` |
+| Облако | API [bookbox-server-c7u8.onrender.com](https://bookbox-server-c7u8.onrender.com/health), каталог [bookbox-web.onrender.com](https://bookbox-web.onrender.com) |
 
 В каждом workflow сборка запускается только после CodeQL и тестов. Артефакты веба и мобильного приложения хранятся 14 дней. Docker-образы собираются без публикации в registry, а полный стек дополнительно проверяется запросами к API и вебу.
+
+Публикация в Render проверена на обоих клиентских сценариях. API отвечает `{"status":"ok"}` на `/health` и возвращает пять книг в `/v1/books`; фильтр `maxPrice=30&sort=price_asc` даёт три книги — «1984», «Мастер и Маргарита», «Мёртвые души». Веб-каталог на `https://bookbox-web.onrender.com` загрузил данные из облачного API и применил тот же фильтр, как на [скриншоте страницы](lab7/images/web-cloud-catalog.png). Preflight с источника `https://bookbox-web.onrender.com` получает `204` и разрешающий `Access-Control-Allow-Origin`, посторонний источник — без заголовка доступа. Deploy hook добавлен секретом `RENDER_DEPLOY_HOOK_URL`, поэтому job деплоя публикует API после успешных проверок.
 
 ### Использование генеративных помощников
 
