@@ -333,10 +333,10 @@ args = ["--env-file=/absolute/path/to/BookBox/BookBox-Server/.env", "/absolute/p
 
 | Что | Где |
 |---|---|
-| CI сервера | [BookBox-Server Actions](https://github.com/fpmi-hci-2026/BookBox-Server/actions?query=branch%3Alab7) |
-| CI веба | [BookBox-Web Actions](https://github.com/fpmi-hci-2026/BookBox-Web/actions?query=branch%3Alab8) |
-| CI мобильного приложения | [BookBox-Mobile Actions](https://github.com/fpmi-hci-2026/BookBox-Mobile/actions?query=branch%3Alab8) |
-| Полный стек и деплой | [Lab 7–8 CI](https://github.com/fpmi-hci-2026/BookBox/actions) |
+| CI сервера | [49765610823](https://github.com/fpmi-hci-2026/BookBox-Server/actions/runs/49765610823) |
+| CI веба | [49764408457](https://github.com/fpmi-hci-2026/BookBox-Web/actions/runs/49764408457) |
+| CI мобильного приложения | [49764878278](https://github.com/fpmi-hci-2026/BookBox-Mobile/actions/runs/49764878278) |
+| Полный стек и деплой | [49765570061](https://github.com/fpmi-hci-2026/BookBox/actions/runs/49765570061) |
 | Артефакты | `bookbox-web-dist`, `bookbox-mobile-dist`, Docker-образы `bookbox-server:ci` и `bookbox-web:ci` |
 
 В каждом workflow сборка запускается только после CodeQL и тестов. Артефакты веба и мобильного приложения хранятся 14 дней. Docker-образы собираются без публикации в registry, а полный стек дополнительно проверяется запросами к API и вебу.
@@ -376,4 +376,5 @@ args = ["--env-file=/absolute/path/to/BookBox/BookBox-Server/.env", "/absolute/p
 | ЛР № 7: сервер, API и каталоги | `8df7424` в `BookBox-Server`, `cea6ba9` в `BookBox-Web`, `706ace0` в `BookBox-Mobile` |
 | ЛР № 8: клиентские приложения и MCP | `435a678` в `BookBox-Web`, `d0c5b0f` в `BookBox-Mobile`, `f381295` в `BookBox` |
 | CI, Docker и CORS | [82d6033](https://github.com/fpmi-hci-2026/BookBox-Server/commit/82d6033) в `BookBox-Server`, [3fb55a8](https://github.com/fpmi-hci-2026/BookBox-Web/commit/3fb55a8) в `BookBox-Web`, [de181a7](https://github.com/fpmi-hci-2026/BookBox-Mobile/commit/de181a7) в `BookBox-Mobile` |
-| Инфраструктура и отчёт | [ba567fb](https://github.com/fpmi-hci-2026/BookBox/commit/ba567fb), [d544155](https://github.com/fpmi-hci-2026/BookBox/commit/d544155), [ed44504](https://github.com/fpmi-hci-2026/BookBox/commit/ed44504) в `BookBox` |
+| Ветка `lab8` и исправления | [5042aca](https://github.com/fpmi-hci-2026/BookBox-Mobile/commit/5042aca) в `BookBox-Mobile`, [471fcb0](https://github.com/fpmi-hci-2026/BookBox-Web/commit/471fcb0) в `BookBox-Web`, [012f359](https://github.com/fpmi-hci-2026/BookBox-Mobile/commit/012f359) в `BookBox-Mobile` |
+| Инфраструктура и отчёт | [ba567fb](https://github.com/fpmi-hci-2026/BookBox/commit/ba567fb), [d544155](https://github.com/fpmi-hci-2026/BookBox/commit/d544155), [ed44504](https://github.com/fpmi-hci-2026/BookBox/commit/ed44504), [ae9e98d](https://github.com/fpmi-hci-2026/BookBox/commit/ae9e98d), [f318375](https://github.com/fpmi-hci-2026/BookBox/commit/f318375) в `BookBox` |
