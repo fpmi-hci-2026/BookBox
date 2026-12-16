@@ -58,6 +58,42 @@ jobs:
             node scripts/lab5/check-links.mjs docs/lab8.md
           fi
 
+  api-live:
+    name: Live API responses on PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: bookbox
+          POSTGRES_PASSWORD: bookbox
+          POSTGRES_DB: bookbox_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bookbox -d bookbox_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm --prefix BookBox-Server ci
+
+      - name: Compare live responses with OpenAPI
+        env:
+          TEST_DATABASE_URL: postgresql://bookbox:bookbox@127.0.0.1:5432/bookbox_test
+        run: npm run test:api:live
+
   compose:
     name: PostgreSQL, API and web in Docker
     runs-on: ubuntu-latest
@@ -100,7 +136,7 @@ jobs:
   deploy:
     name: Deploy the API to Render
     runs-on: ubuntu-latest
-    needs: [reports, compose]
+    needs: [reports, api-live, compose]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/lab7' || github.ref == 'refs/heads/lab8')
     steps:
       - name: Trigger the Render deploy hook
