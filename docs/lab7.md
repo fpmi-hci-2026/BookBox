@@ -14,9 +14,9 @@
 | 2. Сервер и база данных | Выполнено | [Каталог, аккаунты, корзина и заказы](#2-сервер-и-база-данных) работают с PostgreSQL. Пройдено 8 интеграционных тестов. |
 | 3. Реализация и документация API | Выполнено | [15 операций сверены с OpenAPI](#3-реализация-и-документация-api). Подготовлены примеры запросов и ошибок. |
 | 4. Первая веб-страница и первый мобильный экран | Выполнено | [Веб-каталог и мобильный каталог](#4-первая-веб-страница-и-первый-мобильный-экран) подключены к API и проверены в Chrome и на iPhone Simulator. |
-| 5. GitHub Actions | Предстоит | Проверки качества, тесты и автоматическая сборка во всех репозиториях |
-| 6. Локальный и облачный запуск | Предстоит | Запуск в контейнерах и демонстрация работы облачного API |
-| 7. Итоговый отчёт | Начато | Результаты реализации, проверки и вклад участников со ссылками на коммиты |
+| 5. GitHub Actions | Выполнено | В трёх репозиториях работают CodeQL, автоматические тесты и сборка после их успешного прохождения. Прогоны: [сервер](https://github.com/fpmi-hci-2026/BookBox-Server/actions/runs/49763437239), [веб](https://github.com/fpmi-hci-2026/BookBox-Web/actions/runs/49763445076), [мобильное приложение](https://github.com/fpmi-hci-2026/BookBox-Mobile/actions/runs/49763452490). |
+| 6. Локальный и облачный запуск | Выполнено | [Docker Compose](lab7/deploy.md) поднимает PostgreSQL, API и веб, а workflow проверяет стек запросами. Подготовлены Render Blueprint и деплой-хук. |
+| 7. Итоговый отчёт | Выполнено | Результаты реализации, проверки, вклад участников и ссылки на коммиты собраны ниже. |
 
 ## 1. ТЗ, распределение задач и старт разработки
 
@@ -318,6 +318,82 @@ Android Bundled 2873ms index.js (725 modules)
 Exported: dist
 ```
 
+## 5. GitHub Actions
+
+В каждом репозитории добавлен workflow `.github/workflows/ci.yml`. Он запускается при push в `lab7`, `lab8` и `main`, на pull request и вручную. Общая схема одинаковая: сначала проверка качества и безопасности, затем автоматические тесты, и только после них — сборка. Job сборки объявляет `needs`, поэтому при неудачной проверке образ или пакет не собирается.
+
+| Репозиторий | Проверка качества | Тесты | Сборка |
+|---|---|---|---|
+| `BookBox-Server` | CodeQL `security-and-quality` и `node --check` | Интеграционные тесты на PostgreSQL 17 и проверки CORS | Docker-образ `bookbox-server:ci` |
+| `BookBox-Web` | CodeQL `security-and-quality` и `node --check` | Три статических теста разметки, API-модуля и палитры | Vite-сборка, артефакт `bookbox-web-dist` и Docker-образ |
+| `BookBox-Mobile` | CodeQL `security-and-quality` | Три проверки конфигурации Expo и точки входа | Expo export для iOS и Android, артефакт `bookbox-mobile-dist` |
+
+Для проверки качества выбран GitHub CodeQL: он не требует отдельного аккаунта и публикует результаты в разделе **Security → Code scanning**. SonarCloud, Codacy и Snyk требуют регистрации и токенов, поэтому их настройка описана как ограничение, а не как выполненная проверка.
+
+Успешные прогоны:
+
+- сервер — [49763437239](https://github.com/fpmi-hci-2026/BookBox-Server/actions/runs/49763437239);
+- веб — [49763445076](https://github.com/fpmi-hci-2026/BookBox-Web/actions/runs/49763445076);
+- мобильное приложение — [49763452490](https://github.com/fpmi-hci-2026/BookBox-Mobile/actions/runs/49763452490).
+
+В основном репозитории workflow [Lab 7–8 CI](https://github.com/fpmi-hci-2026/BookBox/actions/runs/49763626335) проверяет OpenAPI, Mock API, отчёты и ссылки. Затем отдельный job собирает и запускает весь стек через Docker Compose. Smoke-тесты проверяют `/health`, три книги до 30 BYN, пять книг в каталоге и проксирование `/v1` через веб-контейнер. Только после успешных проверок job `Deploy the API to Render` может вызвать deploy hook из секрета `RENDER_DEPLOY_HOOK_URL`. Если секрет не задан, job завершается с сообщением о пропуске, а не с ошибкой.
+
+## 6. Локальный и облачный запуск
+
+### Контейнеры
+
+Стек описан в [`deploy/lab7/compose.yml`](../deploy/lab7/compose.yml). PostgreSQL хранит данные в томе `bookbox-db`, сервер при старте применяет миграции и загружает учебный каталог, а Nginx отдаёт собранный веб-каталог и проксирует `/v1` к API. Подробная инструкция — [«BookBox: контейнерный запуск и публикация»](lab7/deploy.md).
+
+```bash
+docker compose -f deploy/lab7/compose.yml up -d --build
+curl --fail --silent 'http://127.0.0.1:3000/v1/books?maxPrice=30&sort=price_asc' \
+  | jq -c '{total, titles: [.items[].title]}'
+```
+
+```text
+{"total":3,"titles":["1984","Мастер и Маргарита","Мёртвые души"]}
+```
+
+Веб-каталог открывается по адресу `http://127.0.0.1:8080`, API — по `http://127.0.0.1:3000/v1`. Тестовая база `bookbox_test` создаётся вместе с контейнером, поэтому интеграционные тесты запускаются командой:
+
+```bash
+TEST_DATABASE_URL=postgresql://bookbox:local-bookbox@127.0.0.1:5432/bookbox_test \
+  npm --prefix BookBox-Server test
+```
+
+Стек собран и проверен в GitHub Actions на Ubuntu с Docker: job `PostgreSQL, API and web in Docker` поднял контейнеры, дождался health-check и выполнил запросы к API и вебу. Это подтверждает воспроизводимость запуска независимо от локальной машины.
+
+### Облако
+
+Для Render подготовлен [`render.yaml`](../render.yaml): база PostgreSQL, API в Docker и статический веб-каталог. Сервер получает `DATABASE_URL` из базы, `JWT_SECRET` генерируется Render, миграции и учебные данные включаются переменными `RUN_MIGRATIONS` и `RUN_SEED`. Веб собирается с `VITE_API_URL`, а API разрешает его источник через `CORS_ORIGINS`.
+
+Порядок публикации и проверки описан в [инструкции](lab7/deploy.md#публикация-в-render). После создания Blueprint deploy hook добавляется секретом `RENDER_DEPLOY_HOOK_URL`, и workflow запускает публикацию при каждом push. Ограничения бесплатного тарифа — холодный старт и срок жизни базы — перечислены в той же инструкции.
+
+## 7. Итоговый отчёт
+
+### Вклад участников
+
+| Участник | Пункты | Что сделано |
+|---|---|---|
+| Назар | 1–4 | Техническое задание, каркасы трёх проектов, PostgreSQL, сервер, API и документация, веб- и мобильный каталоги, скриншоты и проверки. |
+| Тимофей | 5–7 | GitHub Actions и CodeQL во всех репозиториях, Docker-образы, Compose-стек, smoke-тесты, Render Blueprint, инструкция запуска, итоговый отчёт и ссылки на прогоны. |
+
+### Результаты проверок
+
+| Что проверено | Результат |
+|---|---|
+| CI сервера | Интеграционные тесты на PostgreSQL 17, CodeQL, Docker-образ — успешно. |
+| CI веба | Статические тесты, Vite-сборка, артефакт и Docker-образ — успешно. |
+| CI мобильного приложения | Проверки Expo, экспорт для iOS и Android, артефакт — успешно. |
+| Полный стек | Compose поднял базу, API и веб; health-check, каталог и прокси `/v1` ответили ожидаемо. |
+| Отчёты и контракт | OpenAPI, Mock API, ссылки и материалы ЛР № 5 проверены автоматически. |
+
+### Ограничения
+
+- SonarCloud, Codacy и Snyk не подключены: для них нужны аккаунты и токены. Вместо них используется GitHub CodeQL, а результат доступен в разделе безопасности репозитория.
+- Бесплатные сервисы Render засыпают после простоя, а бесплатная PostgreSQL имеет ограниченный срок жизни. Для длительной демонстрации нужен платный план или внешняя база.
+- Deploy hook и параметры окружения не хранятся в репозитории. Без секрета `RENDER_DEPLOY_HOOK_URL` job публикации пропускается.
+
 ## Коммиты по выполненным этапам
 
 | Этап | Основной репозиторий | Сервер и клиенты |
@@ -326,6 +402,9 @@ Exported: dist
 | 2. Бэкенд и PostgreSQL | [1e6a94c](https://github.com/fpmi-hci-2026/BookBox/commit/1e6a94c390e3be0774a9b24f5239854113f22e98) | [Миграции, сервер и тесты](https://github.com/fpmi-hci-2026/BookBox-Server/commit/899318b754510133dc8e2e0e9bc39357e1cc028a) |
 | 3. API и проверка контракта | [3e31297](https://github.com/fpmi-hci-2026/BookBox/commit/3e31297e30aaf6ec0b371d12ec954a100545c640) | [Обработка запросов и ошибок](https://github.com/fpmi-hci-2026/BookBox-Server/commit/8df74241e5973134a6ec6bab934e68a97866459e) |
 | 4. Веб- и мобильный каталоги | [Проверка каталогов и скриншоты](#4-первая-веб-страница-и-первый-мобильный-экран) | `cea6ba9` в `BookBox-Web` · `706ace0` в `BookBox-Mobile` |
+| 5. CI, CodeQL и тесты | [ba567fb](https://github.com/fpmi-hci-2026/BookBox/commit/ba567fb) | [Сервер 82d6033](https://github.com/fpmi-hci-2026/BookBox-Server/commit/82d6033) · [Веб 3fb55a8](https://github.com/fpmi-hci-2026/BookBox-Web/commit/3fb55a8) · [Мобильное приложение de181a7](https://github.com/fpmi-hci-2026/BookBox-Mobile/commit/de181a7) |
+| 6. Контейнеры и Render | [ba567fb](https://github.com/fpmi-hci-2026/BookBox/commit/ba567fb) | [Compose](../deploy/lab7/compose.yml) · [Dockerfile сервера](https://github.com/fpmi-hci-2026/BookBox-Server/blob/82d6033/Dockerfile) · [Dockerfile веба](https://github.com/fpmi-hci-2026/BookBox-Web/blob/3fb55a8/Dockerfile) · [Render Blueprint](../render.yaml) |
+| 7. Итоговый отчёт | [docs/lab7.md](lab7.md) | [Инструкция запуска](lab7/deploy.md) · [прогон полного стека](https://github.com/fpmi-hci-2026/BookBox/actions/runs/49763626335) |
 
 ## Источник задания
 
