@@ -8,6 +8,8 @@ info:
 servers:
   - url: http://127.0.0.1:3000/v1
     description: Локальный сервер BookBox с PostgreSQL
+  - url: https://bookbox-server-c7u8.onrender.com/v1
+    description: Облачный API BookBox на Render с PostgreSQL
 tags:
   - name: Catalog
     description: Публичный каталог, карточка книги, справочники

@@ -61,24 +61,29 @@ docker compose -f deploy/lab7/compose.yml down --volumes
 
 ## Публикация в Render
 
-В корне репозитория лежит [`render.yaml`](../render.yaml). Blueprint создаёт базу PostgreSQL, API в Docker и статический веб-каталог.
+В корне репозитория лежит [`render.yaml`](../../render.yaml). Blueprint создаёт базу PostgreSQL, API в Docker и статический веб-каталог.
 
-1. В Render откройте **New → Blueprint** и подключите репозиторий `fpmi-hci-2026/BookBox`, ветку `lab7` или `lab8`.
-2. Проверьте имена сервисов. Если `bookbox-server` или `bookbox-web` уже заняты, Render добавит суффикс. Тогда обновите `CORS_ORIGINS` у API и `VITE_API_URL` у веба.
+1. В Render откройте **New → Blueprint** и подключите репозиторий `fpmi-hci-2026/BookBox`, ветку `lab7` или `lab8`. Blueprint доступен не во всех разделах панели; сервисы можно создать вручную тем же набором параметров: **Postgres** (`bookbox-db`) → **Web Service** (Docker, ветка, `Dockerfile` `BookBox-Server/Dockerfile`, контекст `BookBox-Server`, health-check `/health`) → **Static Site** (ветка, корень `BookBox-Web`, сборка `npm ci && npm run build`, каталог публикации `dist`).
+2. Проверьте имена сервисов. Если `bookbox-server` или `bookbox-web` уже заняты, Render добавит суффикс. Тогда обновите `CORS_ORIGINS` у API и `VITE_API_URL` у веба. `VITE_API_URL` подставляется Vite при сборке, поэтому после её изменения нажмите **Manual Deploy → Clear build cache & deploy**.
 3. Дождитесь сборки. API должен ответить на `/health`, а каталог — на `/v1/books`.
 4. Скопируйте deploy hook API: **Settings → Deploy Hook**. Добавьте его в GitHub: **BookBox → Settings → Secrets and variables → Actions → New repository secret**, имя `RENDER_DEPLOY_HOOK_URL`.
 5. После этого job `Deploy the API to Render` в workflow `Lab 7–8 CI` запускает публикацию при каждом push в `lab7` или `lab8`. Без секрета job завершается с сообщением о пропуске, а не с ошибкой.
 
-Проверка опубликованного API:
+Проверка опубликованного API (фактические адреса этой публикации):
 
 ```bash
-BASE_URL=https://bookbox-server.onrender.com/v1
+BASE_URL=https://bookbox-server-c7u8.onrender.com/v1
 curl --fail --silent "$BASE_URL/books?maxPrice=30&sort=price_asc" \
   | jq -c '{total, titles: [.items[].title]}'
-curl --fail --silent https://bookbox-server.onrender.com/health
+curl --fail --silent https://bookbox-server-c7u8.onrender.com/health
 ```
 
-Веб-каталог открывается по адресу сервиса `bookbox-web` и обращается к API по `VITE_API_URL`. Для кросс-доменных запросов сервер включает CORS только для источника из `CORS_ORIGINS`.
+```text
+{"total":3,"titles":["1984","Мастер и Маргарита","Мёртвые души"]}
+{"status":"ok"}
+```
+
+Веб-каталог открывается по адресу [bookbox-web.onrender.com](https://bookbox-web.onrender.com) и обращается к API по `VITE_API_URL`. Для кросс-доменных запросов сервер включает CORS только для источника из `CORS_ORIGINS`.
 
 ## Ограничения бесплатного тарифа
 
