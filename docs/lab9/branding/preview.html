@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BookBox — комплект графических материалов</title>
+<style>
+@font-face { font-family: BookBoxSerif; src: url('../../../BookBox-Web/src/fonts/source-serif-4-latin.woff2') format('woff2'); font-weight: 200 900; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px; background: #f7f4ee; color: #1f2937; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 1000px; margin: auto; }
+h1 { margin: 0 0 24px; font-size: 24px; }
+h2 { font-size: 18px; margin: 0 0 16px; }
+section { background: white; border: 1px solid #e6e0d4; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+.lockup { display: flex; align-items: center; gap: 24px; width: 900px; max-width: 100%; min-height: 180px; }
+.lockup img { width: 132px; height: 132px; border-radius: 24px; }
+.wordmark { font: 700 90px/1 BookBoxSerif, Georgia, serif; color: #2f5d62; }
+.wordmark span { color: #b08d57; }
+.samples { display: flex; gap: 40px; align-items: end; flex-wrap: wrap; }
+figure { margin: 0; }
+figcaption { margin-top: 12px; color: #505b6b; font-size: 14px; }
+.app { border-radius: 28px; }
+</style>
+<main>
+<h1>BookBox · логотип и иконки</h1>
+<section><h2>Логотип для шапки: выбранный знак и существующая надпись</h2>
+<div class="lockup"><img src="../../../BookBox-Web/public/branding/bookbox-mark.png" alt=""><div class="wordmark">Book<span>Box</span></div></div></section>
+<section><h2>Favicon и мобильная иконка</h2><div class="samples">
+<figure><img src="../../../BookBox-Web/public/favicon.ico" width="16" height="16" alt="Favicon"><figcaption>16 × 16</figcaption></figure>
+<figure><img src="../../../BookBox-Web/public/favicon.ico" width="32" height="32" alt="Favicon"><figcaption>32 × 32</figcaption></figure>
+<figure><img src="../../../BookBox-Web/public/favicon-48.png" width="48" height="48" alt="Favicon"><figcaption>48 × 48</figcaption></figure>
+<figure><img class="app" src="../../../BookBox-Mobile/assets/branding/icon.png" width="128" height="128" alt="Иконка приложения"><figcaption>Иконка приложения</figcaption></figure>
+</div></section>
+</main>
+</html>
