@@ -1,10 +1,10 @@
-name: Lab 7–8 CI
+name: Lab 7–9 CI
 
 on:
   push:
-    branches: [lab7, lab8]
+    branches: [lab7, lab8, lab9]
   pull_request:
-    branches: [lab7, lab8]
+    branches: [lab7, lab8, lab9]
   workflow_dispatch:
 
 permissions:
@@ -36,6 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - uses: actions/setup-node@v4
         with:
@@ -46,6 +48,11 @@ jobs:
 
       - name: Check the OpenAPI document
         run: npm run test:api:live -- --spec-only
+
+      - name: Check lab 9 contract and documentation
+        run: |
+          npm run check:lab9 -- --spec-only
+          node scripts/lab5/check-links.mjs docs/lab9.md docs/lab9/api.md docs/lab9/handoff.md
 
       - name: Check the mock API contract
         run: npm run test:api
@@ -99,6 +106,11 @@ jobs:
         env:
           TEST_DATABASE_URL: postgresql://bookbox:bookbox@127.0.0.1:5432/bookbox_test
         run: npm run test:api:live
+
+      - name: Check administrative contract and MCP integration
+        env:
+          TEST_DATABASE_URL: postgresql://bookbox:bookbox@127.0.0.1:5432/bookbox_test
+        run: npm run check:lab9
 
   compose:
     name: PostgreSQL, API and web in Docker

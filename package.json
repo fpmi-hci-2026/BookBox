@@ -7,6 +7,7 @@
     "mock:api": "prism mock docs/lab4/openapi.yaml --port 4010",
     "test:api": "node scripts/lab4/run-mock-tests.mjs",
     "test:api:live": "node scripts/lab7/check-api.mjs",
+    "check:lab9": "node scripts/lab9/check-api.mjs",
     "test:styleguide": "node scripts/lab5/check-style-guide.mjs",
     "test:links": "node scripts/lab5/check-links.mjs",
     "test:html": "node scripts/lab5/check-html.mjs",
