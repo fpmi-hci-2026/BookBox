@@ -346,7 +346,29 @@ args = ["--env-file=/absolute/path/to/BookBox/BookBox-Server/.env", "/absolute/p
 
 ### Использование генеративных помощников
 
-Генеративные помощники применялись для рутинных частей инфраструктуры и черновиков документации. Исходный запрос:
+Генеративные помощники применялись при разработке веб- и мобильного приложений, MCP, инфраструктуры и отчёта. Ниже приведены запросы, уточнения и способы проверки результатов.
+
+#### Клиентские приложения и MCP
+
+Исходный запрос для клиентской части:
+
+```text
+нужно сделать задание 3. Ты можешь составить для себя план выполнения нашей с тобой части задания 3. А потом по нему уже закрыть задание 3 нашу часть до конца и написать отчет по проделанной работе в lab8.md и ниже пометить что в этом задании остается сделать Тимофею
+```
+
+В согласованном ТЗ определили экраны, сценарий до заказа и критерии приёмки. Помощник подготовил код веб- и мобильного клиентов. Результат проверили сквозным сценарием с PostgreSQL, сборками Vite и Expo, в браузерах и iPhone Simulator. Выявленную ошибку HTML исправили и повторили проверку W3C Validator. Результаты и снимки приведены в [задании 3](#задание-3-разработка-сборка-и-публикация-клиентских-приложений).
+
+При работе с MCP исходный запрос на подключение базы был таким:
+
+```text
+тогда логично переходим к пункту 2. Подключаем бд. Выполняй
+```
+
+Контекстом служил разбор MCP-сервера из ЛР № 4. После подключения пользователь уточнил, что результаты проверки нужно показать в отчёте вместе с инструкциями агенту. Проверили совпадение UUID, цены и изменённого остатка с REST API, затем вызовы через MCP Inspector и Codex CLI. Исходный запрос к агенту, аргументы инструментов и их реальные ответы приведены в [демонстрации MCP](#шаг-4-подключение-ии-агента-и-демонстрация). Код MCP сохранён в [коммите 344b42b](https://github.com/fpmi-hci-2026/BookBox/commit/344b42b).
+
+#### Инфраструктура и отчёт
+
+Исходный запрос для инфраструктуры:
 
 ```text
 Добавь CI в BookBox-Server, BookBox-Web и BookBox-Mobile: CodeQL, автоматические
@@ -377,7 +399,7 @@ args = ["--env-file=/absolute/path/to/BookBox/BookBox-Server/.env", "/absolute/p
 | Этап | Коммиты |
 |---|---|
 | ЛР № 7: сервер, API и каталоги | `8df7424` в `BookBox-Server`, `cea6ba9` в `BookBox-Web`, `706ace0` в `BookBox-Mobile` |
-| ЛР № 8: клиентские приложения и MCP | `435a678` в `BookBox-Web`, `d0c5b0f` в `BookBox-Mobile`, `f381295` в `BookBox` |
+| ЛР № 8: клиентские приложения и MCP | `435a678` в `BookBox-Web`, `d0c5b0f` в `BookBox-Mobile`, [344b42b](https://github.com/fpmi-hci-2026/BookBox/commit/344b42b) в `BookBox` |
 | CI, Docker и CORS | [82d6033](https://github.com/fpmi-hci-2026/BookBox-Server/commit/82d6033) в `BookBox-Server`, [3fb55a8](https://github.com/fpmi-hci-2026/BookBox-Web/commit/3fb55a8) в `BookBox-Web`, [de181a7](https://github.com/fpmi-hci-2026/BookBox-Mobile/commit/de181a7) в `BookBox-Mobile` |
 | Ветка `lab8` и исправления | [5042aca](https://github.com/fpmi-hci-2026/BookBox-Mobile/commit/5042aca) в `BookBox-Mobile`, [471fcb0](https://github.com/fpmi-hci-2026/BookBox-Web/commit/471fcb0) в `BookBox-Web`, [012f359](https://github.com/fpmi-hci-2026/BookBox-Mobile/commit/012f359) в `BookBox-Mobile` |
 | Инфраструктура и отчёт | [ba567fb](https://github.com/fpmi-hci-2026/BookBox/commit/ba567fb), [d544155](https://github.com/fpmi-hci-2026/BookBox/commit/d544155), [ed44504](https://github.com/fpmi-hci-2026/BookBox/commit/ed44504), [ae9e98d](https://github.com/fpmi-hci-2026/BookBox/commit/ae9e98d), [f318375](https://github.com/fpmi-hci-2026/BookBox/commit/f318375) в `BookBox` |

@@ -37,4 +37,4 @@ services:
     staticPublishPath: ./dist
     envVars:
       - key: VITE_API_URL
-        value: https://bookbox-server.onrender.com/v1
+        value: https://bookbox-server-c7u8.onrender.com/v1

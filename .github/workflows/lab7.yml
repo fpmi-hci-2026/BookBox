@@ -103,7 +103,7 @@ jobs:
   compose:
     name: PostgreSQL, API and web in Docker
     runs-on: ubuntu-latest
-    needs: [quality, reports]
+    needs: [quality, reports, api-live]
     steps:
       - uses: actions/checkout@v4
         with:
