@@ -2,7 +2,7 @@ import { test, expect } from '../support/fixtures.js';
 import { CheckoutPage } from '../pages/checkout.page.js';
 import { OrdersPage } from '../pages/orders.page.js';
 import { CartPage } from '../pages/cart.page.js';
-import { delivery, bookIds, bookTitles } from '../fixtures/test-data.js';
+import { delivery, bookIds } from '../fixtures/test-data.js';
 
 test.describe('Оформление заказа и история', () => {
   test('оформление с пустой корзиной сообщает об этом', async ({ buyerPage }) => {

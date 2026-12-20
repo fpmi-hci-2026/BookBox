@@ -23,6 +23,8 @@ services:
       context: ../../BookBox-Server
       dockerfile: Dockerfile
     environment:
+      NODE_ENV: test
+      BOOKBOX_E2E: "1"
       DATABASE_URL: postgresql://bookbox:local-bookbox@db:5432/bookbox
       JWT_SECRET: local-development-secret-at-least-32-bytes
       RUN_MIGRATIONS: "true"

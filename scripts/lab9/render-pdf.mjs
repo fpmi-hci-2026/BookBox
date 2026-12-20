@@ -4,7 +4,7 @@
  * Usage:
  *   node scripts/lab9/render-pdf.mjs <input.md> <output.pdf> [--mode=report|slides] [--html=<out.html>]
  */
-import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { readFile, writeFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
@@ -92,7 +92,11 @@ async function parseBlocks(lines) {
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim()) { i += 1; continue; }
-    if (/^\s*<!--.*-->\s*$/.test(line)) { i += 1; continue; }
+    if (line.trimStart().startsWith('<!--')) {
+      while (i < lines.length && !lines[i].includes('-->')) i += 1;
+      if (i < lines.length) i += 1;
+      continue;
+    }
     if (/^```/.test(line.trim())) {
       const lang = line.trim().slice(3).trim();
       const code = [];
