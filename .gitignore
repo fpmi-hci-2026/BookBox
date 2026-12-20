@@ -9,3 +9,15 @@ AGENTS.md
 mockups/preview/
 **/.*.html
 mockups/.build/
+
+# Lab 9 E2E artifacts and local environment
+tests/e2e/.env
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+tests/e2e/blob-report/
+tests/e2e/test-artifacts/
+tests/e2e/final-run.txt
+tests/e2e/pre-fix-run.txt
+coverage/
+tests/load/k6-summary*.json
+tests/load/k6-debug.json

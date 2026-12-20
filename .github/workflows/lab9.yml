@@ -1,0 +1,181 @@
+name: Lab 9 CI
+
+on:
+  push:
+    branches: [lab9]
+  pull_request:
+    branches: [lab9]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: lab9-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BASE_URL: http://127.0.0.1:8081
+  API_URL: http://127.0.0.1:3001/v1
+  E2E_DATABASE_URL: postgresql://bookbox:local-bookbox@127.0.0.1:5433/bookbox
+  E2E_KEEP_STACK: '1'
+
+jobs:
+  quality:
+    name: Code quality and security analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JavaScript syntax of test infrastructure
+        run: |
+          find tests/e2e scripts/lab9 -type f \( -name '*.js' -o -name '*.mjs' \) -print0 |
+            xargs -0 -n1 node --check
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-and-quality
+
+      - name: Analyze with CodeQL
+        uses: github/codeql-action/analyze@v3
+
+  unit:
+    name: Unit tests and coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: BookBox-Web/package-lock.json
+
+      - name: Install web dependencies
+        run: npm --prefix BookBox-Web ci
+
+      - name: Run unit tests with coverage threshold 60%
+        run: npm --prefix BookBox-Web run test:coverage
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab9-unit-coverage
+          path: BookBox-Web/coverage/
+          if-no-files-found: error
+          retention-days: 14
+
+  e2e:
+    name: Playwright E2E, visual and API tests
+    runs-on: ubuntu-latest
+    needs: [quality, unit]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install test dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox
+
+      - name: Build and start the BookBox stack
+        run: docker compose -f deploy/lab9/compose.yml up -d --build --wait --wait-timeout 300
+
+      - name: Run Playwright suites on Chromium, Firefox and mobile viewport
+        env:
+          CI: 'true'
+        run: npm run test:e2e
+
+      - name: Collect container logs
+        if: always()
+        run: |
+          mkdir -p tests/e2e/test-results
+          docker compose -f deploy/lab9/compose.yml logs --no-color > tests/e2e/test-results/docker-compose.log
+
+      - name: Upload Playwright HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab9-playwright-report
+          path: tests/e2e/playwright-report/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload JUnit, JSON results, traces and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab9-playwright-results
+          path: |
+            tests/e2e/test-results/junit.xml
+            tests/e2e/test-results/results.json
+            tests/e2e/test-results/docker-compose.log
+            tests/e2e/test-results/**/trace.zip
+            tests/e2e/test-results/**/test-failed-*.png
+            tests/e2e/test-results/**/video.webm
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose -f deploy/lab9/compose.yml down --volumes --remove-orphans
+
+  load:
+    name: k6 catalog smoke
+    runs-on: ubuntu-latest
+    needs: [unit]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build and start the BookBox stack
+        run: docker compose -f deploy/lab9/compose.yml up -d --build --wait --wait-timeout 300
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Run k6 smoke scenario
+        env:
+          LOAD_BASE_URL: http://127.0.0.1:3001
+          LOAD_RATE: '5'
+          LOAD_DURATION: 15s
+          LOAD_SUMMARY_PATH: tests/load/k6-summary.json
+        run: k6 run tests/load/books-smoke.js
+
+      - name: Upload k6 summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab9-k6-summary
+          path: tests/load/k6-summary.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Collect container logs
+        if: failure()
+        run: docker compose -f deploy/lab9/compose.yml logs --no-color
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose -f deploy/lab9/compose.yml down --volumes --remove-orphans

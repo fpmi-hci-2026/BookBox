@@ -151,11 +151,18 @@ async function checkLive() {
     await send('createOrder', 422, { token, data: { delivery: orderData.delivery } });
     assert.equal((await send('createOrder', 409, { token, data: orderData })).body.code, 'empty_cart');
     await send('upsertCartItem', 422, { token, args: { bookId }, data: { quantity: 0 } });
-    await send('upsertCartItem', 200, { token, args: { bookId: outOfStock }, data: { quantity: 1 } });
+    // D1: количество больше остатка отклоняется уже на добавлении в корзину.
+    await send('upsertCartItem', 409, { token, args: { bookId: outOfStock }, data: { quantity: 1 } });
+    const deadSouls = '40000000-0000-4000-8000-000000000005';
+    await send('upsertCartItem', 200, { token, args: { bookId: deadSouls }, data: { quantity: 1 } });
+    // Имитируем покупку последнего экземпляра другим покупателем перед оформлением.
+    await fixture.pool.query('UPDATE books SET stock = 0 WHERE id = $1', [deadSouls]);
     const shortage = await send('createOrder', 409, { token, data: orderData });
-    assert.equal(shortage.body.unavailableItems[0].bookId, outOfStock);
-    await send('removeCartItem', 204, { token, args: { bookId: outOfStock } });
-    await send('removeCartItem', 404, { token, args: { bookId: outOfStock } });
+    assert.equal(shortage.body.unavailableItems[0].bookId, deadSouls);
+    await fixture.pool.query('UPDATE books SET stock = 1 WHERE id = $1', [deadSouls]);
+    await send('removeCartItem', 204, { token, args: { bookId: deadSouls } });
+    // D3: повторное удаление идемпотентно.
+    await send('removeCartItem', 204, { token, args: { bookId: deadSouls } });
     await send('clearCart', 204, { token });
     await send('upsertCartItem', 200, { token, args: { bookId }, data: { quantity: 1 } });
 

@@ -2,9 +2,9 @@ name: Lab 7–8 CI
 
 on:
   push:
-    branches: [lab7, lab8]
+    branches: [lab7, lab8, lab9]
   pull_request:
-    branches: [lab7, lab8]
+    branches: [lab7, lab8, lab9]
   workflow_dispatch:
 
 permissions:

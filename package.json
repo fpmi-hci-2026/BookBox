@@ -10,13 +10,28 @@
     "test:styleguide": "node scripts/lab5/check-style-guide.mjs",
     "test:links": "node scripts/lab5/check-links.mjs",
     "test:html": "node scripts/lab5/check-html.mjs",
-    "test:lab5": "npm run test:styleguide && npm run test:links && npm run test:html"
+    "test:lab5": "npm run test:styleguide && npm run test:links && npm run test:html",
+    "test:e2e": "playwright test --config=tests/e2e/playwright.config.js",
+    "test:e2e:ui": "playwright test --config=tests/e2e/playwright.config.js --ui",
+    "test:e2e:headed": "playwright test --config=tests/e2e/playwright.config.js --headed --project=chromium-desktop --grep-invert \"@visual\"",
+    "test:e2e:chromium": "playwright test --config=tests/e2e/playwright.config.js --project=chromium-desktop",
+    "test:e2e:firefox": "playwright test --config=tests/e2e/playwright.config.js --project=firefox-desktop",
+    "test:e2e:mobile": "playwright test --config=tests/e2e/playwright.config.js --project=mobile-chromium",
+    "test:e2e:api": "playwright test --config=tests/e2e/playwright.config.js --project=chromium-desktop --grep \"@api\"",
+    "test:e2e:demo-failure": "node scripts/lab9/run-demo-failure.mjs",
+    "test:unit": "npm --prefix BookBox-Web run test",
+    "test:coverage": "npm --prefix BookBox-Web run test:coverage",
+    "test:load": "node scripts/lab9/run-k6.mjs",
+    "test:lab9": "npm run test:coverage && npm run test:e2e"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "12.1.0",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@stoplight/prism-cli": "^5.16.0",
     "ajv": "8.20.0",
-    "ajv-formats": "3.0.1"
+    "ajv-formats": "3.0.1",
+    "pg": "^8.23.1"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

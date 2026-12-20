@@ -435,8 +435,9 @@ paths:
       operationId: upsertCartItem
       summary: Добавить книгу в корзину или изменить количество
       description: Устанавливает указанное количество книги в корзине покупателя.
-        Повтор того же запроса сохраняет прежнее количество. Наличие проверяется
-        при оформлении заказа.
+        Повтор того же запроса сохраняет прежнее количество. Количество не может
+        превышать текущий остаток книги, а наличие повторно проверяется при
+        оформлении заказа.
       requestBody:
         required: true
         content:
@@ -460,6 +461,24 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "409":
+          description: Недостаточно книг на складе для запрошенного количества.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/StockConflictProblem"
+              examples:
+                insufficientStock:
+                  value:
+                    type: https://api.bookbox.example/problems/insufficient-stock
+                    title: Недостаточно книг на складе
+                    status: 409
+                    code: insufficient_stock
+                    unavailableItems:
+                      - bookId: 40000000-0000-4000-8000-000000000005
+                        title: Мёртвые души
+                        requested: 2
+                        available: 1
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "415":
@@ -473,8 +492,8 @@ paths:
         - Cart
       operationId: removeCartItem
       summary: Удалить книгу из корзины
-      description: Удаляет позицию из собственной корзины покупателя. Если такой
-        позиции уже нет, сервер возвращает 404.
+      description: Идемпотентно удаляет позицию из собственной корзины покупателя.
+        Повторное удаление уже отсутствующей позиции также возвращает 204.
       responses:
         "204":
           description: Позиция удалена
