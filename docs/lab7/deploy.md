@@ -61,6 +61,8 @@ docker compose -f deploy/lab7/compose.yml down --volumes
 
 ## Публикация в Render
 
+Для сервера за одним доверенным обратным прокси задайте `TRUST_PROXY=1`: это позволяет учитывать IP клиента при ограничении частоты запросов. Локально и при прямом доступе оставьте `TRUST_PROXY=0`. Применяйте эту настройку только если сервер действительно доступен через один доверенный прокси.
+
 В каталоге `deploy/lab7` сохранён [`render.yaml`](../../deploy/lab7/render.yaml). Blueprint создаёт базу PostgreSQL, API в Docker и статический веб-каталог.
 
 1. В Render откройте **New → Blueprint** и подключите репозиторий `fpmi-hci-2026/BookBox`, ветку `lab7` или `lab8`. Blueprint доступен не во всех разделах панели; сервисы можно создать вручную тем же набором параметров: **Postgres** (`bookbox-db`) → **Web Service** (Docker, ветка, `Dockerfile` `BookBox-Server/Dockerfile`, контекст `BookBox-Server`, health-check `/health`) → **Static Site** (ветка, корень `BookBox-Web`, сборка `npm ci && npm run build`, каталог публикации `dist`).
