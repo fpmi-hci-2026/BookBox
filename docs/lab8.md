@@ -142,13 +142,13 @@ npm --prefix BookBox-Mobile run build -- --max-workers 2
 
 В основном репозитории workflow `Lab 7–8 CI` дополнительно проверяет OpenAPI, Mock API и отчёты, сравнивает живые ответы сервера со спецификацией на PostgreSQL, поднимает весь стек в Docker Compose и выполняет smoke-тесты API и веба. Последний job вызывает Render deploy hook, если в репозитории задан секрет `RENDER_DEPLOY_HOOK_URL`.
 
-Контейнерный запуск описан в [`deploy/lab7/compose.yml`](https://github.com/fpmi-hci-2026/BookBox/blob/lab8/deploy/lab7/compose.yml), пошаговая инструкция — в [«BookBox: контейнерный запуск и публикация»](lab7/deploy.md). В облаке Render Blueprint [`render.yaml`](https://github.com/fpmi-hci-2026/BookBox/blob/lab8/render.yaml) создаёт PostgreSQL, API в Docker и статический веб-каталог. После добавления deploy hook публикация запускается автоматически при push в `lab7` или `lab8`.
+Контейнерный запуск описан в [`deploy/lab7/compose.yml`](../deploy/lab7/compose.yml), пошаговая инструкция — в [«BookBox: контейнерный запуск и публикация»](lab7/deploy.md). В облаке Render Blueprint [`render.yaml`](../deploy/lab7/render.yaml) создаёт PostgreSQL, API в Docker и статический веб-каталог. После добавления deploy hook публикация запускается автоматически при push в `lab7` или `lab8`.
 
 ## Задание 4. Завершение бэкенда, API и MCP
 
 ### Шаг 1. Разбор MCP-сервера из ЛР № 4
 
-В исходной реализации ЛР № 4 MCP-клиент запускал сервер `bookbox-catalog` как отдельный процесс Node.js и обменивался сообщениями по `stdio`. При старте сервер один раз загружал и проверял `catalog.json`. Инструменты и ресурс читали один и тот же массив в памяти. В карточке были UUID, название, авторы, остаток и признак возможности предзаказа. [Исходный сервер ЛР № 4](https://github.com/fpmi-hci-2026/BookBox/blob/lab4/scripts/lab4/mcp/server.mjs) · [Учебный JSON](https://github.com/fpmi-hci-2026/BookBox/blob/lab8/scripts/lab4/mcp/catalog.json)
+В исходной реализации ЛР № 4 MCP-клиент запускал сервер `bookbox-catalog` как отдельный процесс Node.js и обменивался сообщениями по `stdio`. При старте сервер один раз загружал и проверял `catalog.json`. Инструменты и ресурс читали один и тот же массив в памяти. В карточке были UUID, название, авторы, остаток и признак возможности предзаказа. [Исходный сервер ЛР № 4](https://github.com/fpmi-hci-2026/BookBox/blob/lab4/scripts/lab4/mcp/server.mjs) · [Учебный JSON](../scripts/lab4/mcp/catalog.json)
 
 | Интерфейс | Вход | Результат |
 |---|---|---|
@@ -163,13 +163,13 @@ npm --prefix BookBox-Mobile run build -- --max-workers 2
 
 ### Шаг 2. Подключение PostgreSQL
 
-MCP-сервер использует `DATABASE_URL` и пул подключений из `BookBox-Server`. Инструменты и ресурс при каждом вызове читают текущие данные PostgreSQL. В карточку добавлена цена в BYN. Поиск и проверка наличия сохраняют прежние имена и входные параметры, а ресурс — прежний URI. [Код MCP-сервера](https://github.com/fpmi-hci-2026/BookBox/blob/lab8/scripts/lab4/mcp/server.mjs)
+Версия MCP для ЛР № 8 сохранена отдельно в `scripts/lab8/mcp/server.mjs`, чтобы исходный сервер ЛР № 4 оставался воспроизводимым. MCP-сервер использует `DATABASE_URL` и пул подключений из `BookBox-Server`. Инструменты и ресурс при каждом вызове читают текущие данные PostgreSQL. В карточку добавлена цена в BYN. Поиск и проверка наличия сохраняют прежние имена и входные параметры, а ресурс — прежний URI. [Код MCP-сервера](../scripts/lab8/mcp/server.mjs)
 
 Для локального запуска сначала запустите PostgreSQL и подготовьте зависимости, миграции и учебные данные по инструкции сервера. Из корня проекта MCP можно запустить с настройками сервера:
 
 ```bash
 npm --prefix BookBox-Server ci
-node --env-file=BookBox-Server/.env scripts/lab4/mcp/server.mjs
+node --env-file=BookBox-Server/.env scripts/lab8/mcp/server.mjs
 ```
 
 Процесс использует `stdio` и предназначен для запуска MCP-клиентом. При проверке через MCP SDK в отдельной временной схеме применили полные миграции BookBox и загрузили учебные данные. UUID, авторы, цена и остаток найденной книги совпали с ответом REST API. После уменьшения остатка в тестовой схеме следующий запрос MCP и REST вернул одинаковое обновлённое значение. Дополнительно проверены нулевой остаток, неизвестный и неверный UUID, фильтр наличия и ресурс с пятью книгами.
@@ -290,7 +290,7 @@ npm --prefix BookBox-Server ci
 Для ручной проверки откройте Inspector. Параметр `--env-file` передаётся самому MCP-процессу:
 
 ```bash
-npx --yes @modelcontextprotocol/inspector@2.13.0 node --env-file=BookBox-Server/.env scripts/lab4/mcp/server.mjs
+npx --yes @modelcontextprotocol/inspector@2.13.0 node --env-file=BookBox-Server/.env scripts/lab8/mcp/server.mjs
 ```
 
 В Inspector нажмите **Connect**. В разделе **Tools** вызовите `search_books` с `query = Булгаков` и `inStockOnly = true`. Скопируйте UUID из результата в `bookId` инструмента `check_inventory`. В разделе **Resources** откройте `bookbox://catalog/books`, а в разделе **Prompts** передайте `Булгаков` в `find_available_book`.
@@ -300,7 +300,7 @@ npx --yes @modelcontextprotocol/inspector@2.13.0 node --env-file=BookBox-Server/
 ```toml
 [mcp_servers.bookbox]
 command = "/absolute/path/to/node"
-args = ["--env-file=/absolute/path/to/BookBox/BookBox-Server/.env", "/absolute/path/to/BookBox/scripts/lab4/mcp/server.mjs"]
+args = ["--env-file=/absolute/path/to/BookBox/BookBox-Server/.env", "/absolute/path/to/BookBox/scripts/lab8/mcp/server.mjs"]
 ```
 
 Запись добавляется в конфигурацию Codex `~/.codex/config.toml`. После перезапуска клиента отправьте приведённый выше запрос. Для Inspector и Codex используется одна локальная база, адрес которой указан в `.env`.
