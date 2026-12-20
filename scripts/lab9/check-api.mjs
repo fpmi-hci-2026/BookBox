@@ -64,7 +64,7 @@ try {
   url.searchParams.set('options', `-c search_path=${schema} -c timezone=UTC`);
   client = new Client({ name: 'bookbox-lab9-check', version: '1.0.0' });
   await client.connect(new StdioClientTransport({ command: process.execPath,
-    args: [fileURLToPath(new URL('../lab4/mcp/server.mjs', import.meta.url))],
+    args: [fileURLToPath(new URL('../lab8/mcp/server.mjs', import.meta.url))],
     env: { ...process.env, DATABASE_URL: url.href }, stderr: 'pipe' }));
   const search = await client.callTool({ name: 'search_books', arguments: { query: input.title } });
   assert.equal(search.structuredContent.items[0].id, book.id);
