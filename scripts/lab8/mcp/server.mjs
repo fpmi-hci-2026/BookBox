@@ -21,7 +21,7 @@ const bookColumns = `
 async function readCatalog(query = null, inStockOnly = false, bookId = null) {
   const { rows } = await pool.query(`
     SELECT ${bookColumns} FROM books b
-    WHERE ($1::text IS NULL OR strpos(lower(b.title), lower($1)) > 0 OR EXISTS (
+    WHERE b.deleted_at IS NULL AND ($1::text IS NULL OR strpos(lower(b.title), lower($1)) > 0 OR EXISTS (
       SELECT 1 FROM book_authors ba JOIN authors a ON a.id = ba.author_id
       WHERE ba.book_id = b.id AND strpos(lower(a.name), lower($1)) > 0
     )) AND (NOT $2::boolean OR b.stock > 0)

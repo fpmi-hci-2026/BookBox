@@ -44,3 +44,8 @@ BookBox — это онлайн-магазин книг, предоставля�
 Приложения к ЛР №3: [EventStorming](lab3/task5/eventstorming.md), [Event Modeling](lab3/task6/event-modeling.md) и [архитектура C4](lab3/task7/c4-model.md).
 
 [Wiki проекта](https://github.com/fpmi-hci-2026/BookBox/wiki) · [Сборки и артефакты GitHub Actions](https://github.com/fpmi-hci-2026/BookBox/actions?query=branch%3Amain)
+
+## Материалы лабораторной работы № 9
+
+- [Отчёт](lab9.md) · [PDF](lab9-report.pdf) · [тест-план](lab9/test-plan.md) · [тест-кейсы](lab9/test-cases.md) · [дефекты](lab9/defects.md)
+- [Итоговый отчёт](final-report.md) · [PDF](final-report.pdf) · [презентация](presentation.md)

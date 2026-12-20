@@ -108,6 +108,11 @@ jobs:
           node BookBox-Server/src/db-command.js seed
           node scripts/lab8/mcp/check.mjs
 
+      - name: Check lab 9 administrative API and MCP integration
+        env:
+          TEST_DATABASE_URL: postgresql://bookbox:bookbox@127.0.0.1:5432/bookbox_test
+        run: npm run check:lab9
+
   compose:
     name: PostgreSQL, API and web in Docker
     runs-on: ubuntu-latest
