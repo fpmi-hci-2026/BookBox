@@ -52,6 +52,22 @@ export const test = base.extend({
     await use(page);
     await page.close();
   },
+
+  admin: async ({ api, db, context }, use) => {
+    const user = await api.registerBuyer({ prefix: 'admin' });
+    await db.query("INSERT INTO account_roles (account_id, role_code) VALUES ($1, 'admin')", [user.account.id]);
+    const login = await api.login(user.email, user.password);
+    if (login.status !== 200) throw new Error(`Admin login failed: ${login.status}`);
+    const adminUser = { ...user, accessToken: login.body.accessToken, account: login.body.account };
+    await installSession(context, sessionFor(adminUser));
+    await use(adminUser);
+  },
+
+  adminPage: async ({ context, admin }, use) => {
+    const page = await context.newPage();
+    await use(page);
+    await page.close();
+  },
 });
 
 export { expect };

@@ -115,4 +115,29 @@ export class BookBoxApi {
   order(token, orderId) {
     return this.send('GET', `/me/orders/${orderId}`, { token });
   }
+
+  adminBooks(token, params = {}) {
+    const search = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined) search.set(key, String(value));
+    }
+    const query = search.size ? `?${search}` : '';
+    return this.send('GET', `/admin/books${query}`, { token });
+  }
+
+  adminBook(token, bookId) {
+    return this.send('GET', `/admin/books/${bookId}`, { token });
+  }
+
+  createBook(token, data) {
+    return this.send('POST', '/admin/books', { token, data });
+  }
+
+  updateBook(token, bookId, data) {
+    return this.send('PUT', `/admin/books/${bookId}`, { token, data });
+  }
+
+  deleteBook(token, bookId) {
+    return this.send('DELETE', `/admin/books/${bookId}`, { token });
+  }
 }

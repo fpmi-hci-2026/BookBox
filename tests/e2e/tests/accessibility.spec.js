@@ -4,6 +4,7 @@ import { AuthPage } from '../pages/auth.page.js';
 import { CartPage } from '../pages/cart.page.js';
 import { CheckoutPage } from '../pages/checkout.page.js';
 import { CatalogPage } from '../pages/catalog.page.js';
+import { AdminPage } from '../pages/admin.page.js';
 import { bookIds } from '../fixtures/test-data.js';
 
 async function analyze(page) {
@@ -54,6 +55,23 @@ test.describe('@a11y Доступность ключевых экранов', ()
     await expect(checkout.city).toHaveAttribute('aria-describedby', 'shop-city-error');
     await expect(checkout.city).toHaveAttribute('aria-invalid', 'true');
     expectNoViolations(await analyze(buyerPage));
+  });
+
+  test('административный список книг не содержит нарушений WCAG A/AA', async ({ adminPage }) => {
+    const admin = new AdminPage(adminPage);
+    await admin.gotoList();
+    await admin.waitForRows();
+    expectNoViolations(await analyze(adminPage));
+  });
+
+  test('форма создания книги с ошибками валидации не содержит нарушений WCAG A/AA', async ({ adminPage }) => {
+    const admin = new AdminPage(adminPage);
+    await admin.gotoNew();
+    await admin.fillBook({ title: '', price: '-1', stock: '1.5' });
+    await admin.submit();
+    await expect(admin.fieldError('title')).toBeVisible();
+    await expect(admin.titleInput).toHaveAttribute('aria-invalid', 'true');
+    expectNoViolations(await analyze(adminPage));
   });
 
   test('skip-link доступен с клавиатуры и переводит фокус в каталог', async ({ page }) => {

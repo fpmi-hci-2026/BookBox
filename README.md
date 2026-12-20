@@ -7,11 +7,11 @@
 
 ## Description
 
-**BookBox** — онлайн-магазин книг с веб-приложением, мобильным приложением (Android/iOS), REST API, PostgreSQL и MCP-сервером для ИИ-агентов. Покупатель ищет книги по названию, автору, ISBN, жанру, издательству, цене и наличию, открывает карточку с ценой и остатком, регистрируется и входит, управляет корзиной, оформляет заказ (курьер, почта, самовывоз; подарочная упаковка) и видит его в истории. Для проекта предусмотрены админ-панель и отзывы (в требованиях; вне реализованного объёма ЛР № 7–9).
+**BookBox** — онлайн-магазин книг с веб-приложением, мобильным приложением (Android/iOS), REST API, PostgreSQL и MCP-сервером для ИИ-агентов. Покупатель ищет книги по названию, автору, ISBN, жанру, издательству, цене и наличию, открывает карточку с ценой и остатком, регистрируется и входит, управляет корзиной, оформляет заказ (курьер, почта, самовывоз; подарочная упаковка) и видит его в истории. Администратор управляет книгами (список, поиск, создание, редактирование, архивирование через веб-интерфейс и `/v1/admin/books`). Отзывы, расширенная админ-панель заказов и пользователей остаются в требованиях вне реализованного объёма ЛР № 7–9.
 
 **Стек:** Vite + JavaScript (веб), React Native + Expo (мобильное), Node.js + Express + `pg` + JWT (сервер), PostgreSQL 17, MCP SDK, Playwright + axe-core + Ajv + `node:test`/c8 + k6 (тесты), Docker Compose, GitHub Actions + CodeQL, Render.
 
-**Палитра бренда:** `--deep #2F5D62`, `--deep-dark #24494D`, `--gold #B08D57`, `--paper #F7F4EE`. Логотип, favicon и иконка мобильного приложения — в репозиториях `BookBox-Web/public/` и `BookBox-Mobile/assets/`.
+**Палитра бренда:** `--deep #2F5D62`, `--deep-dark #24494D`, `--gold #B08D57`, `--paper #F7F4EE`. Логотип и favicon веба — в `BookBox-Web/public/` (знак `branding/bookbox-mark.png`, `favicon.ico`, `favicon-48.png`, `apple-touch-icon.png`), иконка мобильного приложения — `BookBox-Mobile/assets/branding/icon.png`.
 
 ## Installation
 
@@ -70,13 +70,14 @@ docker compose -f deploy/lab9/compose.yml down --volumes --remove-orphans
 Запускаются из корня `BookBox`; если стек не поднят, Playwright поднимет `deploy/lab9/compose.yml` автоматически и применит SQL-фикстуры.
 
 ```bash
-npm run test:e2e           # полный прогон Playwright: 156 запусков (Chromium, Firefox, mobile 375x812)
+npm run test:e2e           # полный прогон Playwright: 185 запусков / 115 определений (Chromium, Firefox, mobile 375x812, админ-CRUD)
 npm run test:e2e:ui        # Playwright UI Mode (интерактивная демонстрация)
 npm run test:e2e:headed    # видимый Chromium, без @visual
-npm run test:e2e:chromium  # только chromium-desktop
-npm run test:e2e:firefox   # только firefox-desktop
-npm run test:e2e:mobile    # только mobile-chromium (375x812)
-npm run test:e2e:api       # только API-тесты (@api)
+npm run test:e2e:chromium  # только базовый chromium-desktop
+npm run test:e2e:firefox   # только базовый firefox-desktop
+npm run test:e2e:mobile    # только mobile-chromium (375x812, покупательские @mobile)
+npm run test:e2e:admin     # административные проекты admin-chromium, admin-firefox, admin-mobile (@admin)
+npm run test:e2e:api       # только API-тесты (@api): 22 в chromium-desktop + 6 административных в admin-chromium
 npm run test:unit          # модульные тесты BookBox-Web (15 тестов)
 npm run test:coverage      # модульные тесты + покрытие c8 (порог 60 %, фактически 100 %)
 npm run test:load          # нагрузочный k6 smoke через Docker (5 итераций/с x 15 с)
@@ -96,14 +97,14 @@ npm run test:lab5          # проверка руководства по сти
 | Показатель | Значение |
 |---|---:|
 | Модульные тесты (`node:test` + `c8`) | 15/15, покрытие `shop-model.js` **100 %** (порог 60 %) |
-| Серверные интеграционные тесты | 10/10 |
-| Playwright API-тесты | 22/22 |
-| Playwright UI/E2E (3 проекта) | 134/134 (74 определения) |
-| **Playwright всего** | **156/156** за 2.2 мин, skipped 0, flaky 0 |
-| Визуальные эталоны / axe WCAG A/AA | 4 / 6 экранов, 0 нарушений |
+| Серверные интеграционные тесты | 14/14 |
+| Playwright API-тесты | 28/28 (22 покупательских + 6 административных) |
+| Playwright UI/E2E (6 проектов) | 157/157 (87 определений) |
+| **Playwright всего** | **185/185** за 2.6 мин, skipped 0, flaky 0 |
+| Визуальные эталоны / axe WCAG A/AA | 4 / 7 экранов (+ skip-link), 0 нарушений |
 | k6 smoke `GET /v1/books` (5/с × 15 с) | 75 итераций, 0 ошибок, p95 ≈ 12.2 мс |
-| Покрытие требований | 24/24 (100 %) |
-| Дефекты | 3 найдено, 3 исправлено и закрыто регрессиями (D1–D3) |
+| Покрытие требований | 26/26 (100 %) |
+| Дефекты | 4 найдено, 4 исправлено и закрыто регрессиями (D1–D4) |
 
 ### CI и отчёты
 

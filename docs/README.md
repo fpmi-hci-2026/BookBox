@@ -22,9 +22,11 @@
 - [Чек-листы веб- и мобильного приложения](lab9/checklists.md)
 - [Тест-кейсы и техники тест-дизайна](lab9/test-cases.md)
 - [Матрица трассируемости](lab9/traceability.md)
-- [Дефекты D1–D3](lab9/defects.md)
+- [Дефекты D1–D4](lab9/defects.md)
 - [Метрики и анализ нестабильности](lab9/metrics.md)
 - [Инжиниринг промптов](lab9/prompts.md)
+- [Брендинг: утверждённый знак, favicon и иконка](lab9/branding/preview.html)
+- [Передача по административному CRUD](lab9/handoff.md)
 - [README автоматизированных тестов](../tests/e2e/README.md)
 
 ## Документация проекта

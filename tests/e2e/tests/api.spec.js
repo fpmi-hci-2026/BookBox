@@ -336,3 +336,208 @@ test.describe('@api Контрактные и интеграционные API-�
     expect(other.body.items).toEqual([]);
   });
 });
+
+async function registerAdmin(api, db) {
+  const user = await api.registerBuyer({ prefix: 'admin' });
+  await db.query("INSERT INTO account_roles (account_id, role_code) VALUES ($1, 'admin')", [user.account.id]);
+  const login = await api.login(user.email, user.password);
+  expect(login.status).toBe(200);
+  expect(login.body.account.roles).toEqual(['admin', 'buyer']);
+  return login.body;
+}
+
+function adminBookInput(title, overrides = {}) {
+  return {
+    title,
+    authors: ['E2E Автор'],
+    publisherId: '10000000-0000-4000-8000-000000000001',
+    genreIds: [],
+    price: 19.9,
+    stock: 7,
+    isbn: null,
+    publicationYear: 2026,
+    description: 'Книга, созданная E2E-тестом.',
+    preorderEnabled: false,
+    ...overrides,
+  };
+}
+
+test.describe('@api @admin Административный каталог и архивирование', () => {
+  test('админ-эндпоинты требуют токен и отклоняют покупателя (401/403)', async ({ api, db }) => {
+    const admin = await registerAdmin(api, db);
+    const buyer = await api.registerBuyer();
+    const id = bookIds.master;
+    const operations = [
+      ['GET', '/admin/books'],
+      ['POST', '/admin/books', adminBookInput('E2E Запрет')],
+      ['GET', `/admin/books/${id}`],
+      ['PUT', `/admin/books/${id}`, adminBookInput('E2E Запрет')],
+      ['DELETE', `/admin/books/${id}`],
+    ];
+    for (const [method, path, data] of operations) {
+      expectProblem(await api.send(method, path, { token: buyer.accessToken, data }), 403, 'forbidden');
+      expectProblem(await api.send(method, path, { data }), 401, 'unauthorized');
+      expectProblem(await api.send(method, path, { token: 'not-a-jwt', data }), 401, 'unauthorized');
+    }
+    const stillThere = await api.book(id);
+    expect(stillThere.status).toBe(200);
+    expect((await api.adminBooks(admin.accessToken)).status).toBe(200);
+  });
+
+  test('администратор создаёт книгу, а валидация отклоняет неверные поля (201/409/422)', async ({ api, db }) => {
+    const admin = await registerAdmin(api, db);
+    const title = `E2E Книга ${Date.now()}`;
+    const data = adminBookInput(title, {
+      isbn: `e2e-${Date.now()}`,
+      genreIds: ['30000000-0000-4000-8000-000000000002'],
+    });
+    const created = await api.createBook(admin.accessToken, data);
+    expect(created.status).toBe(201);
+    expect(created.headers.location).toMatch(new RegExp(`/v1/admin/books/${created.body.id}$`));
+    expectSchema('bookDetail', created.body);
+    expect(created.body).toMatchObject({
+      title, price: 19.9, stock: 7, isbn: data.isbn, archived: false, preorderEnabled: false,
+    });
+    expect(created.body.authors.map(({ name }) => name)).toEqual(['E2E Автор']);
+    expect(created.body.genres.map(({ name }) => name)).toEqual(['Фантастика']);
+    const publicCard = await api.book(created.body.id);
+    expect(publicCard.status).toBe(200);
+    expect(publicCard.body.title).toBe(title);
+    const listed = await api.adminBooks(admin.accessToken, { q: title });
+    expect(listed.status).toBe(200);
+    expectSchema('booksPage', listed.body);
+    expect(listed.body.total).toBe(1);
+    expect(listed.body.items[0].id).toBe(created.body.id);
+    expectProblem(await api.createBook(admin.accessToken, { ...data, title: `${title} дубль` }), 409, 'isbn_taken');
+    const invalid = [
+      { ...data, title: '   ' },
+      { ...data, authors: [] },
+      { ...data, authors: ['E2E Автор', 'e2e автор'] },
+      { ...data, price: -1 },
+      { ...data, price: 1.234 },
+      { ...data, stock: 1.5 },
+      { ...data, publisherId: '10000000-0000-4000-8000-000000000099' },
+      { ...data, genreIds: ['30000000-0000-4000-8000-000000000099'] },
+      { ...data, publicationYear: 0 },
+      { ...data, publicationYear: 2101 },
+      { ...data, unexpected: true },
+    ];
+    for (const payload of invalid) {
+      expectProblem(await api.createBook(admin.accessToken, payload), 422, 'validation_failed');
+    }
+    expect((await api.deleteBook(admin.accessToken, created.body.id)).status).toBe(204);
+  });
+
+  test('администратор редактирует книгу через PUT, изменения видны в каталоге (200/404/422)', async ({ api, db }) => {
+    const admin = await registerAdmin(api, db);
+    const title = `E2E Книга для правки ${Date.now()}`;
+    const data = adminBookInput(title);
+    const created = await api.createBook(admin.accessToken, data);
+    expect(created.status).toBe(201);
+    const updatedTitle = `${title} — новое название`;
+    const updatedData = {
+      ...data, title: updatedTitle, price: 24.5, stock: 13,
+      authors: ['E2E Новый Автор'], publicationYear: 2024,
+    };
+    const updated = await api.updateBook(admin.accessToken, created.body.id, updatedData);
+    expect(updated.status).toBe(200);
+    expectSchema('bookDetail', updated.body);
+    expect(updated.body).toMatchObject({
+      id: created.body.id, title: updatedTitle, price: 24.5, stock: 13, publicationYear: 2024,
+    });
+    expect(updated.body.authors.map(({ name }) => name)).toEqual(['E2E Новый Автор']);
+    const card = await api.book(created.body.id);
+    expect(card.body.title).toBe(updatedTitle);
+    expect(card.body.price).toBe(24.5);
+    expect((await api.adminBooks(admin.accessToken, { q: updatedTitle })).body.total).toBe(1);
+    const missing = '40000000-0000-4000-8000-000000000099';
+    expectProblem(await api.updateBook(admin.accessToken, missing, updatedData), 404, 'not_found');
+    expectProblem(await api.updateBook(admin.accessToken, 'not-a-uuid', updatedData), 404, 'not_found');
+    expectProblem(await api.updateBook(admin.accessToken, created.body.id, { ...updatedData, title: '' }), 422, 'validation_failed');
+    expect((await api.deleteBook(admin.accessToken, created.body.id)).status).toBe(204);
+  });
+
+  test('удаление архивирует книгу, скрывает её из каталога и блокирует покупку из корзины', async ({ api, db }) => {
+    const admin = await registerAdmin(api, db);
+    const buyer = await api.registerBuyer();
+    const created = await api.createBook(admin.accessToken, adminBookInput(`E2E Архив ${Date.now()}`));
+    expect(created.status).toBe(201);
+    const bookId = created.body.id;
+    expect((await api.setCartItem(buyer.accessToken, bookId, 1)).status).toBe(200);
+    expect((await api.deleteBook(admin.accessToken, bookId)).status).toBe(204);
+    expect((await api.deleteBook(admin.accessToken, bookId)).status).toBe(204);
+    const missing = '40000000-0000-4000-8000-000000000099';
+    expectProblem(await api.deleteBook(admin.accessToken, missing), 404, 'not_found');
+    expectProblem(await api.book(bookId), 404, 'not_found');
+    expectProblem(await api.adminBook(admin.accessToken, bookId), 404, 'not_found');
+    expect((await api.books({ q: created.body.title })).body.total).toBe(0);
+    expect((await api.adminBooks(admin.accessToken, { q: created.body.title })).body.total).toBe(0);
+    const cart = await api.cart(buyer.accessToken);
+    expect(cart.status).toBe(200);
+    expectSchema('cart', cart.body);
+    expect(cart.body.items).toHaveLength(1);
+    expect(cart.body.items[0].book).toMatchObject({ id: bookId, archived: true, stock: 0 });
+    expectProblem(await api.setCartItem(buyer.accessToken, bookId, 2), 404, 'not_found');
+    const order = await api.createOrder(buyer.accessToken);
+    expectProblem(order, 409, 'insufficient_stock');
+    expect(order.body.unavailableItems).toEqual([
+      { bookId, title: created.body.title, requested: 1, available: 0 },
+    ]);
+    expect((await api.cart(buyer.accessToken)).body.items).toHaveLength(1);
+    expect((await api.removeCartItem(buyer.accessToken, bookId)).status).toBe(204);
+    expect((await api.cart(buyer.accessToken)).body.items).toEqual([]);
+  });
+
+  test('история заказа сохраняет название и цену после правки и архивирования книги', async ({ api, db }) => {
+    const admin = await registerAdmin(api, db);
+    const buyer = await api.registerBuyer();
+    const originalTitle = `E2E Снимок ${Date.now()}`;
+    const data = adminBookInput(originalTitle, { price: 33.3 });
+    const created = await api.createBook(admin.accessToken, data);
+    expect(created.status).toBe(201);
+    expect((await api.setCartItem(buyer.accessToken, created.body.id, 2)).status).toBe(200);
+    const order = await api.createOrder(buyer.accessToken);
+    expect(order.status).toBe(201);
+    expectSchema('order', order.body);
+    const snapshot = [{
+      bookId: created.body.id, title: originalTitle, quantity: 2, unitPrice: 33.3, lineTotal: 66.6,
+    }];
+    expect(order.body.items).toEqual(snapshot);
+    expect((await api.updateBook(admin.accessToken, created.body.id, {
+      ...data, title: `${originalTitle} изменено`, price: 99.99,
+    })).status).toBe(200);
+    expect((await api.deleteBook(admin.accessToken, created.body.id)).status).toBe(204);
+    const history = await api.order(buyer.accessToken, order.body.id);
+    expect(history.status).toBe(200);
+    expect(history.body.items).toEqual(snapshot);
+    const listed = await api.orders(buyer.accessToken);
+    expect(listed.body.items[0].items).toEqual(snapshot);
+  });
+
+  test('админ-список поддерживает поиск, пагинацию и валидацию параметров', async ({ api, db }) => {
+    const admin = await registerAdmin(api, db);
+    const first = await api.adminBooks(admin.accessToken, { q: 'Тестовая книга', pageSize: 5, page: 1 });
+    const second = await api.adminBooks(admin.accessToken, { q: 'Тестовая книга', pageSize: 5, page: 2 });
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expectSchema('booksPage', first.body);
+    expectSchema('booksPage', second.body);
+    expect(first.body).toMatchObject({ page: 1, pageSize: 5, total: 15 });
+    expect(second.body).toMatchObject({ page: 2, pageSize: 5, total: 15 });
+    expect(first.body.items).toHaveLength(5);
+    expect(second.body.items).toHaveLength(5);
+    const firstIds = new Set(first.body.items.map(({ id }) => id));
+    expect(second.body.items.some(({ id }) => firstIds.has(id))).toBe(false);
+    const byAuthor = await api.adminBooks(admin.accessToken, { q: 'Тестовый Автор' });
+    expect(byAuthor.body.total).toBe(15);
+    const none = await api.adminBooks(admin.accessToken, { q: 'E2E несуществующая книга' });
+    expect(none.status).toBe(200);
+    expect(none.body.total).toBe(0);
+    expect(none.body.items).toEqual([]);
+    for (const [params, field] of [[{ page: 0 }, 'page'], [{ pageSize: 101 }, 'pageSize'], [{ q: 'x'.repeat(201) }, 'q']]) {
+      const invalid = await api.adminBooks(admin.accessToken, params);
+      expectProblem(invalid, 400, 'bad_request');
+      expect(invalid.body.errors.some((error) => error.field === field), `${JSON.stringify(params)} → ${field}`).toBe(true);
+    }
+  });
+});

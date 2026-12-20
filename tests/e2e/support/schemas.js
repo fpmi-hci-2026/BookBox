@@ -66,7 +66,7 @@ const session = {
 
 const book = {
   type: 'object',
-  required: ['id', 'title', 'price', 'stock', 'authors', 'publisher', 'genres', 'rating', 'preorderEnabled'],
+  required: ['id', 'title', 'price', 'stock', 'authors', 'publisher', 'genres', 'rating', 'preorderEnabled', 'archived'],
   properties: {
     id: { type: 'string', format: 'uuid' },
     isbn: nullableString,
@@ -74,6 +74,7 @@ const book = {
     publicationYear: { type: 'integer' },
     price: { type: 'number', minimum: 0 },
     stock: { type: 'integer', minimum: 0 },
+    archived: { type: 'boolean' },
     preorderEnabled: { type: 'boolean' },
     coverUrl: nullableString,
     publisher: {

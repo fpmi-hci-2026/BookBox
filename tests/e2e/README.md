@@ -38,13 +38,14 @@ Playwright сам проверяет доступность `http://127.0.0.1:80
 
 | Команда | Что делает |
 |---|---|
-| `npm run test:e2e` | Полный прогон Playwright: Chromium + Firefox + mobile (156 запусков), HTML/JUnit/JSON отчёты |
+| `npm run test:e2e` | Полный прогон Playwright: 185 запусков / 115 определений (6 проектов, включая админ-CRUD), HTML/JUnit/JSON отчёты |
 | `npm run test:e2e:ui` | Playwright UI Mode (интерактивный просмотр и отладка) |
 | `npm run test:e2e:headed` | Видимый браузер Chromium, без `@visual` |
-| `npm run test:e2e:chromium` | Только проект `chromium-desktop` (UI + API + a11y + visual) |
+| `npm run test:e2e:chromium` | Только проект `chromium-desktop` (покупательские UI + API + a11y + visual, без `@admin`) |
 | `npm run test:e2e:firefox` | Только проект `firefox-desktop` |
-| `npm run test:e2e:mobile` | Только `mobile-chromium` (375×812, тег `@mobile`) |
-| `npm run test:e2e:api` | Только API-тесты (`@api`) в `chromium-desktop` |
+| `npm run test:e2e:mobile` | Только `mobile-chromium` (375×812, тег `@mobile`, без `@admin`) |
+| `npm run test:e2e:admin` | Административные проекты `admin-chromium`, `admin-firefox`, `admin-mobile` (тег `@admin`) |
+| `npm run test:e2e:api` | Только API-тесты (`@api`): 22 в `chromium-desktop` и 6 административных в `admin-chromium` |
 | `npm run test:e2e:demo-failure` | Намеренно падающий тест `@demo-failure` (exit code 1, артефакты падения) |
 | `npm run test:unit` | Модульные тесты `BookBox-Web` (15 тестов) |
 | `npm run test:coverage` | Модульные тесты + покрытие `c8` с порогом 60 % |
@@ -74,19 +75,19 @@ npx playwright show-trace tests/e2e/test-results/<...>/trace.zip
 ```text
 tests/
 ├── e2e/
-│   ├── playwright.config.js     # 3 проекта, репортеры, retries, артефакты, snapshotPathTemplate
+│   ├── playwright.config.js     # 6 проектов (3 базовых + 3 админ-проекта с dependencies), репортеры, retries, артефакты
 │   ├── global-setup.js          # подъём compose, ожидание health, seed/reset SQL
 │   ├── global-teardown.js       # reset.sql и остановка стека в CI (кроме E2E_KEEP_STACK=1)
 │   ├── pages/                   # Page Object Model: BasePage, CatalogPage, BookPage,
-│   │                            #   AuthPage, AccountPage, CartPage, CheckoutPage, OrdersPage
+│   │                            #   AuthPage, AccountPage, CartPage, CheckoutPage, OrdersPage, AdminPage
 │   ├── support/
 │   │   ├── env.js               # загрузка .env рядом с конфигом, URL и БД
-│   │   ├── fixtures.js          # test.extend: api, buyer, buyerPage (сессия в sessionStorage)
-│   │   ├── api-client.js        # обёртка над Playwright request API + uniqueEmail/sessionFor
-│   │   └── schemas.js           # JSON-схемы Ajv для ответов API
+│   │   ├── fixtures.js          # test.extend: api, buyer, buyerPage, admin, adminPage (сессии в sessionStorage)
+│   │   ├── api-client.js        # обёртка над Playwright request API (включая /admin/books) + uniqueEmail/sessionFor
+│   │   └── schemas.js           # JSON-схемы Ajv для ответов API (bookDetail, booksPage, problem и др.)
 │   ├── fixtures/
 │   │   ├── catalog-seed.sql     # 15 тестовых книг (idempotent)
-│   │   ├── reset.sql            # восстановление остатков, удаление e2e-%@example.test
+│   │   ├── reset.sql            # восстановление остатков, снятие архивирования, удаление тестовых книг и e2e-аккаунтов
 │   │   └── test-data.js         # id/названия книг, catalogSize=20, delivery
 │   ├── tests/
 │   │   ├── catalog.spec.js      # 20 тестов: поиск, фильтры, сортировки, пагинация, состояния
@@ -94,9 +95,10 @@ tests/
 │   │   ├── cart.spec.js         # 11 тестов: CRUD корзины, границы остатка, изоляция
 │   │   ├── checkout.spec.js     # 10 тестов: валидация, сводка, заказ, история, чужие заказы
 │   │   ├── responsive.spec.js   # 6 тестов: 375×812 и 1440×900 (@mobile)
-│   │   ├── accessibility.spec.js# 6 тестов: axe WCAG A/AA + skip-link (@a11y, @mobile)
+│   │   ├── accessibility.spec.js# 8 тестов: 7 axe WCAG A/AA (включая админ-список и форму книги) + skip-link (@a11y, @mobile, @admin)
 │   │   ├── visual.spec.js       # 4 теста: toHaveScreenshot (@visual, @mobile)
-│   │   ├── api.spec.js          # 22 теста: контракт REST API, схемы, D1/D3 (@api)
+│   │   ├── admin.spec.js        # 11 тестов: доступ, поиск/пагинация, CRUD книг администратора, валидация, удаление (@admin, @mobile)
+│   │   ├── api.spec.js          # 28 тестов: контракт REST API, схемы, D1/D3, CRUD администратора (@api, @admin)
 │   │   └── demo-failure.spec.js # 1 намеренно падающий тест (@demo-failure)
 │   └── __screenshots__/         # 4 визуальных эталона PNG
 ├── load/
@@ -110,9 +112,13 @@ tests/
 - **Изоляция.** Каждый тест создаёт собственного покупателя с уникальным email `e2e-<random>@example.test`; корзина и заказы изолированы, данные готовятся через API (гибридный подход). `fullyParallel: true`.
 - **Авторизация.** Сессия кладётся в `sessionStorage` (`bookbox-session`) через `context.addInitScript` с guard-флагом `e2e-session-seeded` в `localStorage`; фикстура `buyerPage` переиспользует сессию без повторного входа через UI.
 - **Проекты.**
-  - `chromium-desktop` (1440×900) — все тесты, кроме `@mobile` (и `@demo-failure`, если не включён `INCLUDE_DEMO_FAILURE=1`).
-  - `firefox-desktop` (1440×900) — UI-тесты, кроме `@mobile`, `@visual`, `@api`, `@a11y` (и `@demo-failure`).
-  - `mobile-chromium` (Pixel 7, 375×812) — только тег `@mobile`.
+  - `chromium-desktop` (1440×900) — покупательские UI-, API-, a11y- и visual-тесты; исключены `@mobile`, `@admin` (и `@demo-failure`, если не включён `INCLUDE_DEMO_FAILURE=1`).
+  - `firefox-desktop` (1440×900) — UI-тесты, кроме `@mobile`, `@admin`, `@visual`, `@api`, `@a11y` (и `@demo-failure`).
+  - `mobile-chromium` (Pixel 7, 375×812) — только тег `@mobile` без `@admin`.
+  - `admin-chromium` (1440×900) — `@admin` без `@mobile` из `admin.spec.js` (10) и 6 административных API-тестов; `dependencies` на три базовых проекта.
+  - `admin-firefox` (1440×900) — `@admin` без `@mobile` из `admin.spec.js` (10); зависит от базовых проектов.
+  - `admin-mobile` (Pixel 7, 375×812) — мобильный админ-сценарий `@mobile @admin` (1); зависит от базовых проектов.
+  - При явном `--project=...` зависимости отключаются, чтобы точечный запуск не тянул остальные проекты.
 - **Повторы и артефакты.** Локально `retries: 0`; при `CI=true` — `retries: 2`, `workers: 2`, `forbidOnly`, `trace: retain-on-failure`, `screenshot: only-on-failure`, `video: retain-on-failure`. Репортеры: `list`, `html` (`playwright-report/`), `junit` (`test-results/junit.xml`), `json` (`test-results/results.json`).
 - **Визуальные эталоны** сохраняются в `tests/e2e/__screenshots__/{arg}{ext}` (`snapshotPathTemplate`), опции: `animations: 'disabled'`, `caret: 'hide'`, `maxDiffPixelRatio: 0.03`, `threshold: 0.25`, ожидание `document.fonts.ready`.
 
@@ -141,8 +147,8 @@ tests/
 ## Данные и дефекты
 
 - После seed в каталоге **20 книг**: 5 базовых («Мастер и Маргарита» 24.90/st12, «Дюна» 47.50/st0, «1984» 21.50/st8, «Гордость и предубеждение» 32.00/st5, «Мёртвые души» 30.00/st1) и 15 тестовых («Тестовая книга 06»–«20», цены 31–45, stock 1000, жанр «Тестовая Проза»).
-- `reset.sql` восстанавливает остатки и удаляет пользователей `e2e-%@example.test` с их корзинами и заказами.
-- Регрессионные тесты дефектов: `api.spec.js` → «дефект D1» (409 `insufficient_stock`), `auth.spec.js` → «вход из шапки открывает аккаунт, а не корзину» (D2), `api.spec.js` → «повторный DELETE позиции корзины идемпотентен (дефект D3)». Подробно — в [docs/lab9/defects.md](../../docs/lab9/defects.md).
+- `reset.sql` восстанавливает остатки и снятие архивирования книг 01–20, удаляет созданные тестами книги и пользователей `e2e-%@example.test` с их корзинами и заказами.
+- Регрессионные тесты дефектов: `api.spec.js` → «дефект D1» (409 `insufficient_stock`), `auth.spec.js` → «вход из шапки открывает аккаунт, а не корзину» (D2), `api.spec.js` → «повторный DELETE позиции корзины идемпотентен (дефект D3)», `accessibility.spec.js` → «административный список книг не содержит нарушений WCAG A/AA» (D4: `label-content-name-mismatch` у `#admin-link`, до фикса — `pre-fix-d4-run.txt`, после — `post-fix-d4-run.txt`). Подробно — в [docs/lab9/defects.md](../../docs/lab9/defects.md).
 
 ## Как читать отчёт
 
