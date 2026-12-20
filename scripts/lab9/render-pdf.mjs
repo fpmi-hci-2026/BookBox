@@ -77,6 +77,7 @@ async function renderInline(text) {
   value = escapeHtml(value);
   value = value.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   value = value.replace(/(?<![\w*])\*([^*\n]+)\*(?![\w*])/g, '<em>$1</em>');
+  value = value.replace(/(?<![\p{L}\p{N}_])_([^_\n]+)_(?![\p{L}\p{N}_])/gu, '<em>$1</em>');
   value = value.replace(/&lt;br\s*\/?&gt;/gi, '<br>');
   value = value.replace(/\u0000(\d+)\u0000/g, (_, i) => tokens[Number(i)]);
   return value;
@@ -202,7 +203,7 @@ if (mode === 'slides') {
 const reportCss = `
   @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
   * { box-sizing: border-box; }
-  body { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #1c2b2d; margin: 0; }
+  body { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 10.4pt; line-height: 1.5; color: #1c2b2d; margin: 0; }
   h1 { font-family: Georgia, 'Times New Roman', 'DejaVu Serif', serif; font-size: 22pt; color: #24494D; margin: 0 0 10pt; line-height: 1.2; }
   h2 { font-family: Georgia, 'Times New Roman', 'DejaVu Serif', serif; font-size: 15pt; color: #2F5D62; margin: 18pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #B08D57; page-break-after: avoid; }
   h3 { font-size: 12pt; color: #24494D; margin: 12pt 0 4pt; page-break-after: avoid; }
