@@ -135,7 +135,7 @@
 - **Изоляция:** уникальный покупатель `e2e-<random>@example.test` на тест, сессия в `sessionStorage` через `addInitScript` с guard, `sessionStorage`-сессия переиспользуется фикстурой `buyerPage`; административные проекты `admin-chromium`/`admin-firefox`/`admin-mobile` зависят от базовых через `dependencies` и получают роль `admin` через БД, поэтому временные книги не искажают каталог.
 - **Данные:** SQL-фикстуры `catalog-seed.sql` (15 тестовых книг, всего 20) и `reset.sql` (восстановление остатков, снятие архивирования, очистка тестовых книг и e2e-пользователей) в `globalSetup`/`globalTeardown`.
 - **Артефакты:** HTML-отчёт, JUnit XML, JSON, trace, скриншот и видео при падении, логи контейнеров, покрытие `c8`, сводка k6.
-- **GitHub Actions:** `Lab 9 CI` (`quality` CodeQL → `unit` → `e2e` + `load`) и ручной `Lab 9 failed-run demo` — красный прогон с вложениями и ненулевым кодом.
+- **GitHub Actions:** `Lab 9 CI` (`quality` CodeQL → `unit` → `e2e` + `load`) и `Lab 9 failed-run demo` (push тега `lab9-demo-failure` или `workflow_dispatch`) — красный прогон с вложениями и ненулевым кодом.
 
 | Успешный `Lab 9 CI` | Намеренно упавший `Lab 9 failed-run demo` |
 |---|---|

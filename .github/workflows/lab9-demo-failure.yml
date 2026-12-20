@@ -6,6 +6,9 @@ name: Lab 9 failed-run demo
 
 on:
   workflow_dispatch:
+  push:
+    tags:
+      - lab9-demo-failure
 
 permissions:
   contents: read

@@ -343,7 +343,7 @@ MCP продолжает читать PostgreSQL через stdio. Поиск, �
 
 При падении любого шага job завершается с ненулевым кодом, но артефакты (`if: always()`) всё равно загружаются.
 
-**Workflow `Lab 9 failed-run demo` (`.github/workflows/lab9-demo-failure.yml`).** Ручной workflow (`workflow_dispatch`) запускает только намеренно падающий тест `@demo-failure` (`tests/e2e/tests/demo-failure.spec.js` — ожидает несуществующий текст счётчика каталога) через `npm run test:e2e:demo-failure` (`INCLUDE_DEMO_FAILURE=1`). Job завершается **красным** (exit code 1), при этом загружает `lab9-demo-playwright-report` и `lab9-demo-failure-artifacts` (JUnit, JSON, trace, `test-failed-*.png`, `video.webm`). В обычных прогонах тест исключён через `grepInvert`. Локальная проверка: `npm run test:e2e:demo-failure` → exit code 1, в `test-results/` созданы скриншот, видео и trace падения.
+**Workflow `Lab 9 failed-run demo` (`.github/workflows/lab9-demo-failure.yml`).** Запускается push тега `lab9-demo-failure` (или вручную через `workflow_dispatch`) и выполняет только намеренно падающий тест `@demo-failure` (`tests/e2e/tests/demo-failure.spec.js` — ожидает несуществующий текст счётчика каталога) через `npm run test:e2e:demo-failure` (`INCLUDE_DEMO_FAILURE=1`). Job завершается **красным** (exit code 1), при этом загружает `lab9-demo-playwright-report` и `lab9-demo-failure-artifacts` (JUnit, JSON, trace, `test-failed-*.png`, `video.webm`). В обычных прогонах тест исключён через `grepInvert`. Локальная проверка: `npm run test:e2e:demo-failure` → exit code 1, в `test-results/` созданы скриншот, видео и trace падения.
 
 **Ссылки на прогоны.**
 
