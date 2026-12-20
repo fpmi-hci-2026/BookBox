@@ -1,0 +1,81 @@
+name: Lab 9 failed-run demo
+
+# Ручной запуск намеренно падающего теста @demo-failure.
+# Прогон завершается красным статусом и прикладывает отчёт, скриншот и trace,
+# демонстрируя, что CI возвращает ненулевой код и сохраняет артефакты падения.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - lab9-demo-failure
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab9-demo-failure
+  cancel-in-progress: true
+
+env:
+  BASE_URL: http://127.0.0.1:8081
+  API_URL: http://127.0.0.1:3001/v1
+  E2E_DATABASE_URL: postgresql://bookbox:local-bookbox@127.0.0.1:5433/bookbox
+  E2E_KEEP_STACK: '1'
+
+jobs:
+  demo-failure:
+    name: Intentional demo failure with artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install test dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build and start the BookBox stack
+        run: docker compose -f deploy/lab9/compose.yml up -d --build --wait --wait-timeout 300
+
+      - name: Run the intentionally failing demo test
+        env:
+          CI: 'true'
+        run: npm run test:e2e:demo-failure
+
+      - name: Upload Playwright HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab9-demo-playwright-report
+          path: tests/e2e/playwright-report/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload failure artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab9-demo-failure-artifacts
+          path: |
+            tests/e2e/test-results/junit.xml
+            tests/e2e/test-results/results.json
+            tests/e2e/test-results/**/trace.zip
+            tests/e2e/test-results/**/test-failed-*.png
+            tests/e2e/test-results/**/video.webm
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose -f deploy/lab9/compose.yml down --volumes --remove-orphans

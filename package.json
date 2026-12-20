@@ -15,14 +15,31 @@
     "test:html": "node scripts/lab5/check-html.mjs",
     "test:lab5": "npm run test:styleguide && npm run test:links && npm run test:html",
     "test:lab6": "node scripts/lab5/check-links.mjs docs/lab6.md docs/index.md docs/README.md",
-    "test:api:live": "node scripts/lab7/check-api.mjs"
+    "test:api:live": "node scripts/lab7/check-api.mjs",
+    "check:lab9": "node scripts/lab9/check-api.mjs",
+    "test:e2e": "playwright test --config=tests/e2e/playwright.config.js",
+    "test:e2e:ui": "playwright test --config=tests/e2e/playwright.config.js --ui",
+    "test:e2e:headed": "playwright test --config=tests/e2e/playwright.config.js --headed --project=chromium-desktop --grep-invert \"@visual\"",
+    "test:e2e:chromium": "playwright test --config=tests/e2e/playwright.config.js --project=chromium-desktop",
+    "test:e2e:firefox": "playwright test --config=tests/e2e/playwright.config.js --project=firefox-desktop",
+    "test:e2e:mobile": "playwright test --config=tests/e2e/playwright.config.js --project=mobile-chromium",
+    "test:e2e:api": "playwright test --config=tests/e2e/playwright.config.js --project=chromium-desktop --grep \"@api\" && playwright test --config=tests/e2e/playwright.config.js --project=admin-chromium --grep \"@api\"",
+    "test:e2e:admin": "playwright test --config=tests/e2e/playwright.config.js --project=admin-chromium --project=admin-firefox --project=admin-mobile",
+    "test:e2e:demo-failure": "node scripts/lab9/run-demo-failure.mjs",
+    "test:unit": "npm --prefix BookBox-Web run test",
+    "test:coverage": "npm --prefix BookBox-Web run test:coverage",
+    "test:load": "node scripts/lab9/run-k6.mjs",
+    "test:lab9": "npm run test:coverage && npm run test:e2e"
   },
   "devDependencies": {
     "@stoplight/prism-cli": "^5.16.0",
     "yaml": "^2.8.1",
     "@apidevtools/swagger-parser": "12.1.0",
     "ajv": "8.20.0",
-    "ajv-formats": "3.0.1"
+    "ajv-formats": "3.0.1",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "pg": "^8.23.1"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
