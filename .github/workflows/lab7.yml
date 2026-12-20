@@ -1,0 +1,158 @@
+name: Lab 7–8 CI
+
+on:
+  push:
+    branches: [main, lab7, lab8]
+  pull_request:
+    branches: [main, lab7, lab8]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: lab7-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Code quality and security analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-and-quality
+
+      - name: Analyze with CodeQL
+        uses: github/codeql-action/analyze@v3
+
+  reports:
+    name: Reports and API contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check the OpenAPI document
+        run: npm run test:api:live -- --spec-only
+
+      - name: Check the mock API contract
+        run: npm run test:api
+
+      - name: Check lab 5 materials
+        run: npm run test:lab5
+
+      - name: Check lab 7 report links
+        run: node scripts/lab5/check-links.mjs docs/lab7.md
+
+      - name: Check lab 8 report links
+        run: |
+          if [ -f docs/lab8.md ]; then
+            node scripts/lab5/check-links.mjs docs/lab8.md
+          else
+            echo "The lab 8 report is not present in this branch."
+          fi
+
+  api-live:
+    name: Live API responses on PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: bookbox
+          POSTGRES_PASSWORD: bookbox
+          POSTGRES_DB: bookbox_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bookbox -d bookbox_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm --prefix BookBox-Server ci
+
+      - name: Compare live responses with OpenAPI
+        env:
+          TEST_DATABASE_URL: postgresql://bookbox:bookbox@127.0.0.1:5432/bookbox_test
+        run: npm run test:api:live
+
+  compose:
+    name: PostgreSQL, API and web in Docker
+    runs-on: ubuntu-latest
+    needs: [quality, reports, api-live]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Validate the compose file
+        run: docker compose -f deploy/lab7/compose.yml config --quiet
+
+      - name: Start the stack
+        run: docker compose -f deploy/lab7/compose.yml up -d --build --wait --wait-timeout 180
+
+      - name: Smoke-test the API
+        run: |
+          set -euo pipefail
+          curl --fail --silent http://127.0.0.1:3000/health
+          curl --fail --silent 'http://127.0.0.1:3000/v1/books?maxPrice=30&sort=price_asc' \
+            | jq --exit-status '.total == 3'
+          curl --fail --silent http://127.0.0.1:3000/v1/books \
+            | jq --exit-status '.total == 5'
+
+      - name: Smoke-test the web application
+        run: |
+          set -euo pipefail
+          curl --fail --silent http://127.0.0.1:8080/ | grep --quiet 'BookBox'
+          curl --fail --silent http://127.0.0.1:8080/v1/books \
+            | jq --exit-status '.items | length == 5'
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose -f deploy/lab7/compose.yml logs --no-color
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose -f deploy/lab7/compose.yml down --volumes
+
+  deploy:
+    name: Deploy the API to Render
+    runs-on: ubuntu-latest
+    needs: [reports, api-live, compose]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/lab7' || github.ref == 'refs/heads/lab8')
+    steps:
+      - name: Trigger the Render deploy hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "Deployment to Render skipped: the RENDER_DEPLOY_HOOK_URL secret is not configured."
+            exit 0
+          fi
+          curl --fail --silent --show-error --output /dev/null \
+            --request POST "$RENDER_DEPLOY_HOOK_URL"
+          echo "Render deployment triggered."

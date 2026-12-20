@@ -61,7 +61,9 @@ docker compose -f deploy/lab7/compose.yml down --volumes
 
 ## Публикация в Render
 
-В корне репозитория лежит [`render.yaml`](https://github.com/fpmi-hci-2026/BookBox/blob/lab8/render.yaml). Blueprint создаёт базу PostgreSQL, API в Docker и статический веб-каталог.
+Для сервера за одним доверенным обратным прокси задайте `TRUST_PROXY=1`: это позволяет учитывать IP клиента при ограничении частоты запросов. Локально и при прямом доступе оставьте `TRUST_PROXY=0`. Применяйте эту настройку только если сервер действительно доступен через один доверенный прокси.
+
+В каталоге `deploy/lab7` сохранён [`render.yaml`](../../deploy/lab7/render.yaml). Blueprint создаёт базу PostgreSQL, API в Docker и статический веб-каталог.
 
 1. В Render откройте **New → Blueprint** и подключите репозиторий `fpmi-hci-2026/BookBox`, ветку `lab7` или `lab8`. Blueprint доступен не во всех разделах панели; сервисы можно создать вручную тем же набором параметров: **Postgres** (`bookbox-db`) → **Web Service** (Docker, ветка, `Dockerfile` `BookBox-Server/Dockerfile`, контекст `BookBox-Server`, health-check `/health`) → **Static Site** (ветка, корень `BookBox-Web`, сборка `npm ci && npm run build`, каталог публикации `dist`).
 2. Проверьте имена сервисов. Если `bookbox-server` или `bookbox-web` уже заняты, Render добавит суффикс. Тогда обновите `CORS_ORIGINS` у API и `VITE_API_URL` у веба. `VITE_API_URL` подставляется Vite при сборке, поэтому после её изменения нажмите **Manual Deploy → Clear build cache & deploy**.
