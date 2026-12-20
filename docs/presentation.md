@@ -139,7 +139,7 @@
 
 | Успешный `Lab 9 CI` | Намеренно упавший `Lab 9 failed-run demo` |
 |---|---|
-| _(ссылка добавляется после публикации; см. [README](../README.md))_ | _(ссылка добавляется после публикации; см. [README](../README.md))_ |
+| [Lab 9 CI #50609783184](https://github.com/fpmi-hci-2026/BookBox/actions/runs/50609783184) (success, коммит `33d9f10`) | [Lab 9 failed-run demo #50609787620](https://github.com/fpmi-hci-2026/BookBox/actions/runs/50609787620) (failure, тег `lab9-demo-failure`) |
 
 ## Слайд 13. Найденные и исправленные дефекты
 

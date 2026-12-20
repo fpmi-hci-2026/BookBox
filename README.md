@@ -108,9 +108,9 @@ npm run test:lab5          # проверка руководства по сти
 
 ### CI и отчёты
 
-- **Успешный прогон `Lab 9 CI`:** _(ссылка добавляется после публикации)_ — jobs `quality` (CodeQL), `unit` (покрытие), `e2e` (Playwright + артефакты), `load` (k6).
-- **Намеренно упавший `Lab 9 failed-run demo`:** _(ссылка добавляется после публикации)_ — красный статус, артефакты `lab9-demo-playwright-report` и `lab9-demo-failure-artifacts` (JUnit, JSON, trace, скриншот, видео).
-- **CI подмодулей на `lab9`:** `BookBox-Server` — _(ссылка)_, `BookBox-Web` — _(ссылка)_, `BookBox-Mobile` — _(ссылка)_.
+- **Успешный прогон `Lab 9 CI`:** [50609783184](https://github.com/fpmi-hci-2026/BookBox/actions/runs/50609783184) (коммит [`33d9f10`](https://github.com/fpmi-hci-2026/BookBox/commit/33d9f100d29bf0d87b17bd6176d6b6735c0d33e4)) — jobs `quality` (CodeQL), `unit` (покрытие), `e2e` (Playwright + артефакты), `load` (k6).
+- **Намеренно упавший `Lab 9 failed-run demo`:** [50609787620](https://github.com/fpmi-hci-2026/BookBox/actions/runs/50609787620) (тег `lab9-demo-failure`) — красный статус, артефакты `lab9-demo-playwright-report` и `lab9-demo-failure-artifacts` (JUnit, JSON, trace, скриншот, видео).
+- **CI подмодулей на `lab9`:** `BookBox-Server` — [50609672732](https://github.com/fpmi-hci-2026/BookBox-Server/actions/runs/50609672732) (коммит [`b41c547`](https://github.com/fpmi-hci-2026/BookBox-Server/commit/b41c547f57524953e9345e70a4bc372870f7a3d8)), `BookBox-Web` — [50609683372](https://github.com/fpmi-hci-2026/BookBox-Web/actions/runs/50609683372) (коммит [`1f54bb9`](https://github.com/fpmi-hci-2026/BookBox-Web/commit/1f54bb910f9e65ca54b49ca056985cb47642f302)), `BookBox-Mobile` — [50609676969](https://github.com/fpmi-hci-2026/BookBox-Mobile/actions/runs/50609676969) (коммит [`0d7bd61`](https://github.com/fpmi-hci-2026/BookBox-Mobile/commit/0d7bd6178cbe1bc3381eabac89fc2cdfef6e8577)).
 - Артефакты `Lab 9 CI`: `lab9-unit-coverage`, `lab9-playwright-report` (HTML), `lab9-playwright-results` (JUnit XML, JSON, trace, скриншоты, видео, логи контейнеров), `lab9-k6-summary`.
 - Локальные отчёты: `tests/e2e/playwright-report/index.html` (`npx playwright show-report tests/e2e/playwright-report`), `tests/e2e/test-results/junit.xml`, `results.json`, `BookBox-Web/coverage/`, `tests/load/k6-summary.json`.
 

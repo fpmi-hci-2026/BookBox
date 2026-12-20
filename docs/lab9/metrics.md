@@ -51,6 +51,8 @@
 | `BookBox-Server` `npm test` (14 тестов) | ~9 с | PostgreSQL 17 на `127.0.0.1:5433` |
 | k6 smoke (5 итераций/с × 15 с) | 15 с | 75 итераций = 75 HTTP-запросов |
 
+В облачном прогоне [`Lab 9 CI` #50609783184](https://github.com/fpmi-hci-2026/BookBox/actions/runs/50609783184) те же 185 запусков прошли на Linux за 95,7 с (`expected 185`, `skipped 0`, `unexpected 0`, `flaky 0`), визуальные эталоны совпали.
+
 **Flaky-анализ:** в финальном прогоне `results.json` — `expected: 185`, `unexpected: 0`, `flaky: 0`, `skipped: 0`. Повторные запуски не требовались; в CI при `CI=true` включены `retries=2`, `workers=2`, `forbidOnly`.
 
 ### Найденные причины нестабильности на этапе разработки и стабилизация

@@ -211,6 +211,8 @@ SQL-схема: [lab4/schema.sql](lab4/schema.sql), описание — [lab4/l
 
 **Ограничение:** SonarCloud, Codacy, Snyk и DeepSource требуют регистрации и платных/внешних аккаунтов, поэтому не подключались; используется GitHub CodeQL — встроенный анализатор безопасности и качества без сторонних аккаунтов. Ветки `lab9` добавлены в триггеры всех workflow.
 
+**Прогоны GitHub Actions после объединения (20.12.2026):** успешный [`Lab 9 CI` #50609783184](https://github.com/fpmi-hci-2026/BookBox/actions/runs/50609783184) (`quality`, `unit`, `e2e`, `load`; коммит `33d9f10`), успешный [`Lab 7–9 CI` #50609783177](https://github.com/fpmi-hci-2026/BookBox/actions/runs/50609783177), намеренно упавший [`Lab 9 failed-run demo` #50609787620](https://github.com/fpmi-hci-2026/BookBox/actions/runs/50609787620) (тег `lab9-demo-failure`, артефакты отчёта и падения загружены), CI подмодулей: [`BookBox-Server` #50609672732](https://github.com/fpmi-hci-2026/BookBox-Server/actions/runs/50609672732), [`BookBox-Web` #50609683372](https://github.com/fpmi-hci-2026/BookBox-Web/actions/runs/50609683372), [`BookBox-Mobile` #50609676969](https://github.com/fpmi-hci-2026/BookBox-Mobile/actions/runs/50609676969).
+
 ## 12. Задача 10: логотип, favicon и иконка мобильного приложения
 
 | Ассет | Файл | Параметры |
